@@ -19,7 +19,6 @@ namespace Ps {
       virtual void         shutdown() override;
 
       virtual void         swap_buffers() override;
-      virtual Float        refresh_rate() const override;
 
       virtual void         set_caption(const std::string&) override;
 
@@ -29,7 +28,6 @@ namespace Ps {
       virtual bool         visible() const override;
 
       virtual Float        time() const override;
-
       virtual void         main() override;
 
     public:

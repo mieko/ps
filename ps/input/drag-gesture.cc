@@ -30,8 +30,8 @@ namespace Ps {
     if (broke_threshold) {
       inst->emit(MotionEvent(pos));
     } else {
-      if (fabs(pos.x - initial.x) >= threshold.x
-          && fabs(pos.y - initial.y) >= threshold.y) {
+      if (fabs(pos.x() - initial.x()) >= threshold.x()
+          && fabs(pos.y() - initial.y()) >= threshold.y()) {
         broke_threshold = true;
 
         StartEvent start_event(pos);

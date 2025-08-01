@@ -21,13 +21,15 @@ namespace Ps {
 
     Rect(Float x, Float y, Float w, Float h);
 
-    static Rect zero();
+    static const Rect zero();
 
-    bool   operator==(const Rect& rhs) const;
-    bool   operator!=(const Rect& rhs) const;
-    Rect   operator+ (const Rect& rhs) const;
-    Rect&  operator+=(const Rect& rhs);
-    Rect   operator*(Float d) const;
+    bool         operator<(const Rect& r) const;
+    bool         operator==(const Rect& rhs) const;
+    bool         operator!=(const Rect& rhs) const;
+    const Rect   operator+(const Rect& rhs) const;
+    Rect&        operator+=(const Rect& rhs);
+    const Rect   operator*(Float d) const;
+
 
     bool   empty() const;
     Float  area() const;
@@ -46,26 +48,27 @@ namespace Ps {
     Float  right() const;
     Float  bottom() const;
 
-    Point  top_left() const;
-    Point  top_right() const;
-    Point  bottom_left() const;
-    Point  bottom_right() const;
+    const Point  top_left() const;
+    const Point  top_right() const;
+    const Point  bottom_left() const;
+    const Point  bottom_right() const;
 
 
-    Point  center() const;
+    const Point  center() const;
 
-    bool   includes(Point pt) const;
+    bool         integer() const;
 
-    bool   includes(const Rect& rhs) const;
+    bool         includes(Point pt) const;
+    bool         includes(const Rect& rhs) const;
 
-    bool   intersects(const Rect& rhs) const;
-    Rect   intersection(const Rect& rhs) const;
+    bool         intersects(const Rect& rhs) const;
+    const Rect   intersection(const Rect& rhs) const;
 
-    Rect   translated_to(Point p) const;
-    Rect   centered_on(Point t) const;
-    Rect   floor_ceil() const;
+    const Rect   translated_to(Point p) const;
+    const Rect   centered_on(Point t) const;
+    const Rect   floor_ceil() const;
 
-    Point  clamp_point(Point p);
+    const Point  clamp_point(Point p);
 
   private:
     Point tl;
@@ -73,7 +76,7 @@ namespace Ps {
   };
 
   inline Rect::Rect()
-    : tl(0,0), br(0,0)
+    : tl(0, 0), br(0, 0)
   {
     ;
   }
@@ -81,7 +84,7 @@ namespace Ps {
   inline Rect::Rect(Point top_left, Point bottom_right)
     : tl(top_left), br(bottom_right)
   {
-    assert(top_left.x <= bottom_right.x && top_left.y <= bottom_right.y);
+    assert(top_left.x() <= bottom_right.x() && top_left.y() <= bottom_right.y());
     assert(height() >= 0);
     assert(width() >= 0);
   }
@@ -92,9 +95,14 @@ namespace Ps {
     ;
   } 
 
-  inline Rect Rect::zero()
+  inline const Rect Rect::zero()
   {
     return Rect(0, 0, 0, 0);
+  }
+
+  inline bool Rect::operator<(const Rect& r) const
+  {
+    return this->area() < r.area();
   }
 
   inline bool Rect::operator==(const Rect& rhs) const
@@ -113,7 +121,7 @@ namespace Ps {
     return *this;
   }
 
-  inline Rect Rect::operator*(Float d) const
+  inline const Rect Rect::operator*(Float d) const
   {
     return Rect(tl * d, br * d);
   }
@@ -130,12 +138,12 @@ namespace Ps {
 
   inline Float Rect::width() const
   {
-    return br.x - tl.x;
+    return br.x() - tl.x();
   }
 
   inline Float Rect::height() const
   {
-    return br.y - tl.y;
+    return br.y() - tl.y();
   }
 
   inline Float Rect::w() const
@@ -150,107 +158,113 @@ namespace Ps {
 
   inline Float Rect::x() const
   {
-    return tl.x;
+    return tl.x();
   }
 
   inline Float Rect::y() const
   {
-    return tl.y;
+    return tl.y();
   }
 
   inline Float Rect::x2() const
   {
-    return br.x;
+    return br.x();
   }
 
   inline Float Rect::y2() const
   {
-    return br.y;
+    return br.y();
   }
 
   inline Float Rect::left() const
   {
-    return tl.x;
+    return tl.x();
   }
 
   inline Float Rect::top() const
   {
-    return tl.y;
+    return tl.y();
   }
 
   inline Float Rect::right() const
   {
-    return br.x;
+    return br.x();
   }
 
   inline Float Rect::bottom() const
   {
-    return br.y;
+    return br.y();
   }
 
-  inline Point Rect::top_left() const
+  inline const Point Rect::top_left() const
   {
     return tl;
   }
 
-  inline Point Rect::top_right() const
+  inline const Point Rect::top_right() const
   {
     return Point(right(), top());
   }
 
-  inline Point Rect::bottom_left() const
+  inline const Point Rect::bottom_left() const
   {
     return Point(left(), bottom());
   }
 
-  inline Point Rect::bottom_right() const
+  inline const Point Rect::bottom_right() const
   {
     return br;
   }
 
-  inline Point Rect::center() const
+  inline bool Rect::integer() const
   {
-    return Point(tl.x + width() * 0.5,
-                 tl.y + height() * 0.5);
+    return (*this == floor_ceil());
+  }
+
+  inline const Point Rect::center() const
+  {
+    return Point(tl.x() + width() * 0.5f,
+                 tl.y() + height() * 0.5f);
   }
 
   inline bool Rect::includes(Point pt) const
   {
-    return (pt.x >= tl.x && pt.y >= tl.y) && (pt.x < br.x && pt.y < br.y);
+    return (pt.x() >= tl.x() && pt.y() >= tl.y())
+            && (pt.x() < br.x() && pt.y() < br.y());
   }
 
   inline bool Rect::includes(const Rect& rhs) const
   {
-    return includes(rhs.tl) && includes(rhs.br);
+    return includes(rhs.tl) && (rhs.br.x() <= br.x() && rhs.br.y() <= br.y());
   }
 
-  inline Rect Rect::translated_to(Point p) const
+  inline const Rect Rect::translated_to(Point p) const
   {
-    return Rect(p, Point(p.x + width(), p.y + height()));
+    return Rect(p, Point(p.x() + width(), p.y() + height()));
   }
 
-  inline Rect Rect::centered_on(Point t) const
+  inline const Rect Rect::centered_on(Point t) const
   {
-    Float w5 = width()  * 0.5;
-    Float h5 = height() * 0.5;
-    return Rect(Point(t.x - w5, t.y - h5),
-                Point(t.x + w5, t.y + h5));
+    Float w5 = width()  * 0.5f;
+    Float h5 = height() * 0.5f;
+    return Rect(Point(t.x() - w5, t.y() - h5),
+                Point(t.x() + w5, t.y() + h5));
   }
 
-  inline Rect Rect::floor_ceil() const
+  inline const Rect Rect::floor_ceil() const
   {
-    return Rect(Point(floor(tl.x), floor(tl.y)),
-                Point(floor(br.x), floor(br.y)));
+    return Rect(Point(floor(tl.x()), floor(tl.y())),
+                Point(floor(br.x()), floor(br.y())));
   }
 
-  inline Point Rect::clamp_point(Ps::Point p)
+  inline const Point Rect::clamp_point(Ps::Point p)
   {
-    return Point(p.x < tl.x
-                   ? tl.x : p.x > br.x
-                     ? br.x : p.x,
-                 p.y < tl.y
-                   ? tl.y : p.y > br.y
-                     ? br.y : p.y);
+    return Point(p.x() < tl.x()
+                   ? tl.x() : p.x() > br.x()
+                     ? br.x() : p.x(),
+                 p.y() < tl.y()
+                   ? tl.y() : p.y() > br.y()
+                     ? br.y() : p.y());
   }
 
   std::ostream& operator<<(std::ostream& os, const Ps::Rect& r);

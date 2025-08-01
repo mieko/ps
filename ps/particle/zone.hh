@@ -90,18 +90,18 @@ namespace Ps {
       Float direction;
       Float spread;
 
-      AngleZone(Float direction, Float spread = 0.0)
+      AngleZone(Float direction, Float spread = 0.0f)
         : direction(direction), spread(spread) { }
 
       Float random() const
       {
         Float d = spread * drand48();
-        return direction - (spread * 0.5) + d;
+        return direction - (spread * 0.5f) + d;
       }
 
       Float lerp(Float progress) const
       {
-        return (direction - (spread * 0.5)) + (spread * progress);
+        return (direction - (spread * 0.5f)) + (spread * progress);
       }
 
     };
@@ -114,18 +114,19 @@ namespace Ps {
       FloatZone  point_along;
 
       LineZone(Point p1, Point p2,
-                FloatZone point_along = FloatZone(0.0, 1.0))
+                FloatZone point_along = FloatZone(0.0f, 1.0f))
         : p1(p1), p2(p2), point_along(point_along) {}
 
       Point random() const
       {
         Float d = point_along.random();
-        return Point((p2.x - p1.x) * d, (p2.y - p1.y) * d);
+        return Point((p2.x() - p1.x()) * d, (p2.y() - p1.y()) * d);
       }
 
       Point lerp(Float progress) const
       {
-        return Point((p2.x - p1.x) * progress, (p2.y - p1.y) * progress);
+        return Point((p2.x() - p1.x()) * progress,
+                     (p2.y() - p1.y()) * progress);
       }
 
     };

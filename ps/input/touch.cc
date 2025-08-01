@@ -60,8 +60,8 @@ namespace Ps {
   {
     Point p = pos();
     Size s = impl->touch_screen->size();
-    return p.x < 1.0 || p.y < 1.0
-           || p.x > s.w - 1.0 || p.y > s.h - 1.0;
+    return p.x() < 1.0f || p.y() < 1.0f
+           || p.x() > s.w() - 1.0f || p.y() > s.h() - 1.0f;
   }
 
   /* private */

@@ -45,7 +45,7 @@ namespace Ps {
     public:
       FloatZone rng;
 
-      AgeInitializer(const FloatZone& rng = FloatZone(1.0))
+      AgeInitializer(const FloatZone& rng = FloatZone(1.0f))
         : rng(rng) {}
 
       AgeInitializer* clone() const
@@ -55,7 +55,7 @@ namespace Ps {
 
       void operator()(System*, Particle* p)
       {
-        p->set_energy(1.0);
+        p->set_energy(1.0f);
         p->set_lifetime(rng.random());
       }
     };

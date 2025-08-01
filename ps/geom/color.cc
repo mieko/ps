@@ -8,16 +8,16 @@ namespace Ps {
   namespace {
     inline Float clamp(Float f)
     {
-      return f < 0.0 ? 0.0 : f > 1.0 ? 1.0 : f;
+      return f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
     }
   }
 
-  Color Color::alpha_multiply(Float f) const
+  const Color Color::alpha_multiply(Float f) const
   {
     return Color(r() * f, g() * f, b() * f, a() * f);
   }
 
-  Color Color::clamped() const
+  const Color Color::clamped() const
   {
     return Color(clamp(r()), clamp(g()), clamp(b()), clamp(a()));
   }
@@ -27,10 +27,10 @@ namespace Ps {
                        unsigned char* b_out,
                        unsigned char* a_out) const
   {
-    if (r_out) *r_out = 255.0 * r_;
-    if (g_out) *g_out = 255.0 * g_;
-    if (b_out) *b_out = 255.0 * b_;
-    if (a_out) *a_out = 255.0 * a_;
+    if (r_out) *r_out = 255.0f * r_;
+    if (g_out) *g_out = 255.0f * g_;
+    if (b_out) *b_out = 255.0f * b_;
+    if (a_out) *a_out = 255.0f * a_;
   }
 
   void Color::to_bytes(unsigned char* rgba) const
@@ -38,12 +38,12 @@ namespace Ps {
     to_bytes(rgba+0, rgba+1, rgba+2, rgba+3);
   }
 
-  Color Color::from_bytes(unsigned char r,
-                          unsigned char g,
-                          unsigned char b,
-                          unsigned char a)
+  const Color Color::from_bytes(unsigned char r,
+                                unsigned char g,
+                                unsigned char b,
+                                unsigned char a)
   {
-    Float inv = 1.0 / 255.0;
+    constexpr Float inv = 1.0 / 255.0;
     return Color(r * inv, g * inv, b * inv, a * inv);
   }
 

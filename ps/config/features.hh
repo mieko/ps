@@ -66,23 +66,6 @@
 #  error "No PS_PEN selected"
 #endif
 
-/* Enables the (experimental) auto-batching.  Due to a memory allocation 
- * clusterfuck, this is typically not faster than a shit-ton of draw calls 
- * at the moment.  */
-#ifndef PS_ENABLE_BATCH
-# define PS_ENABLE_BATCH                       1
-#endif
-
-/* Some actors are rendered with textures, others not.  If enabled, non-textured
- * geometry will be sent to the GPU using the same shader as textured geometry, 
- * this entails binding a "dummy" white texture, and sending along texcoords for
- * geometry that doesn't need it.  The upshot is, we don't have to change 
- * shaders as often.  In a lot of game-like cases, this can actually bring the
- * per-frame shader changes down to zero.
- */
-#ifndef PS_ENABLE_SHARED_SHADER
-#  define PS_ENABLE_SHARED_SHADER              1
-#endif
 
 /* Enable Ps SVG parser and renderer */
 #ifndef PS_ENABLE_SVG
@@ -106,18 +89,12 @@
 #endif
 
 /* Default OpenGL texture atlas size */
-#ifndef PS_DEFAULT_ATLAS_SIZE
-  #define PS_DEFAULT_ATLAS_SIZE             1024
+#ifndef PS_ATLAS_SIZE
+  #define PS_ATLAS_SIZE                     1024
 #endif
 
-/* Max OpenGL texture atlas size */
-#ifndef PS_MAX_ATLAS_SIZE
-  #define PS_MAX_ATLAS_SIZE                 2048
-#endif
-
-/* Default OpenGL texture depth  */
-#ifndef PS_DEFAULT_TEXTURE_BPP
-  #define PS_DEFAULT_TEXTURE_BPP              16
+#ifndef PS_ATLAS_BORDER
+  #define PS_ATLAS_BORDER                      8
 #endif
 
 /* Enable OpenAL SFX */

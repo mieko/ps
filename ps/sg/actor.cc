@@ -1,11 +1,13 @@
 #include "actor.hh"
 #include "screen.hh"
-#include "shader.hh"
 #include "clip-manager.hh"
-#include "batch.hh"
+#include "constraint.hh"
 
 #include <ps/geom/matrix4-stack.hh>
 #include <ps/geom/polygon.hh>
+
+#include <ps/backend/shader-ref.hh>
+#include <ps/backend/texture/texture-ref.hh>
 
 #include <algorithm>
 #include <ostream>
@@ -44,7 +46,7 @@ namespace Ps {
       bool              cull_to_screen   = true;
       bool              clip             = false;
       bool              reactive         = true;
-      Shader            shader           = Shader::c4f_v2f();
+      ShaderRef         shader           = ShaderRef::t4f_c4f_v2f();
     };
 
 
@@ -121,6 +123,7 @@ namespace Ps {
       if (b != impl->visible) {
         impl->visible = b;
         impl->mutate();
+        update_constraints();
       }
     }
 
@@ -134,6 +137,7 @@ namespace Ps {
       if (r != impl->geometry) {
         impl->geometry = r;
         impl->mutate();
+        update_constraints();
       }
     }
 
@@ -181,7 +185,8 @@ namespace Ps {
     {
       if (impl->rotation != a) {
         impl->rotation = a;
-        impl->mutate();        
+        impl->mutate();
+        update_constraints();
       }
     }
 
@@ -194,7 +199,8 @@ namespace Ps {
     {
       if (impl->depth != depth) {
         impl->depth = depth;
-        impl->mutate();        
+        impl->mutate();
+        update_constraints();
       }
     }
 
@@ -208,7 +214,8 @@ namespace Ps {
     {
       if (sc != impl->scale) {
         impl->scale = sc;
-        impl->mutate();        
+        impl->mutate();
+        update_constraints();
       }
     }
 
@@ -221,6 +228,8 @@ namespace Ps {
     {
       if (impl->opacity != f) {
         impl->opacity = f;
+        impl->mutate();
+        update_constraints();
       }
     }
  
@@ -237,6 +246,7 @@ namespace Ps {
 
       sibs.erase(it);
       sibs.push_back(this);
+      update_constraints();
     }
 
     void Actor::move_to_bottom()
@@ -247,6 +257,7 @@ namespace Ps {
 
       sibs.erase(it);
       sibs.insert(begin(sibs), this);
+      update_constraints();
     }
 
     void Actor::move_above(Actor* below)
@@ -266,6 +277,7 @@ namespace Ps {
       ActorList::iterator other = sibs.find(below);
       assert(other != end(sibs));
       sibs.insert(other + 1, this);
+      update_constraints();
     }
 
     void Actor::move_below(Actor* below)
@@ -283,6 +295,8 @@ namespace Ps {
       ActorList::iterator other = sibs.find(below);
       assert(other != end(sibs));
       sibs.insert(other, this);
+
+      update_constraints();
     }
 
     bool Actor::cull_to_screen() const
@@ -390,6 +404,8 @@ namespace Ps {
       } else {
         assert(impl->parent == 0);
       }
+
+      update_constraints();
     }
 
     bool Actor::parent_owned() const
@@ -437,6 +453,7 @@ namespace Ps {
     void Actor::set_reactive(bool b)
     {
       impl->reactive = b;
+      update_constraints();
     }
 
     bool Actor::dispatch(const Ps::Event &ev)
@@ -486,19 +503,20 @@ namespace Ps {
 
     void Actor::apply_local_transform(Matrix4& m) const
     {
-      Size half_size = size() * 0.5;
+      Size half_size = size() * 0.5f;
       Point pos = position();
-      m.translate(pos.x + half_size.w, pos.y + half_size.h, -depth());
+      m.translate(pos.x() + half_size.w(),
+                  pos.y() + half_size.h(), -depth());
 
-      if (impl->rotation != 0.0) {
-        m.rotate(impl->rotation, 0.0, 0.0, 1.0);
+      if (impl->rotation != 0.0f) {
+        m.rotate(impl->rotation, 0.0f, 0.0f, 1.0f);
       }
 
       if (impl->scale != Vec2::one()) {
-        m.scale(impl->scale.x, impl->scale.y, 1.0);
+        m.scale(impl->scale.x(), impl->scale.y(), 1.0f);
       }
       
-      m.translate(-half_size.w, -half_size.h, 0.0);
+      m.translate(-half_size.w(), -half_size.h(), 0.0f);
     }
 
     Ps::Matrix4 Actor::total_transform() const
@@ -515,7 +533,7 @@ namespace Ps {
     Point Actor::screen_to_local(Point pt) const
     {
       Float x, y, z;
-      Matrix4::project(pt.x, pt.y, 0,
+      Matrix4::project(pt.x(), pt.y(), 0,
                       total_transform().inverted(),
                       screen()->projection_matrix(),
                       Rect(screen()->size()),
@@ -534,7 +552,7 @@ namespace Ps {
 
       for (auto& vtx: p) {
         Float x, y, z;
-        Matrix4::project(vtx.x, vtx.y, 0, m,
+        Matrix4::project(vtx.x(), vtx.y(), 0, m,
                         screen()->projection_matrix(),
                         Rect(screen()->size()),
                         &x, &y, &z);
@@ -567,25 +585,22 @@ namespace Ps {
 
     void Actor::paint_children(Ps::Matrix4Stack& st)
     {
-      #if PS_ENABLE_BATCH
-        Batch(children(), st);
-      #else
-        for (auto it: children()) {
-          it->visit(st);
-        }
-      #endif
+      for (auto it: children()) {
+        it->visit(st);
+      }
     }
 
 
     void Actor::bind_shader(const Ps::Matrix4& mvp) const
     {
-      shader().bind();
+      impl->shader.bind();
       impl->shader.bind_mvp(mvp);
+      impl->shader.bind_texture(TextureRef::white());
     }
 
     void Actor::visit(Ps::Matrix4Stack& st)
     {
-      if ((! visible()) || opacity() == 0.0) {
+      if ((! visible()) || opacity() == 0.0f) {
         return;
       }
 
@@ -615,37 +630,17 @@ namespace Ps {
       st.pop();
     }
 
-
-    #if PS_ENABLE_BATCH
-    bool Actor::can_batch() const
+    void Actor::update_constraints() const
     {
-      return false;
+      emit(Constraint::UpdateEvent());
     }
 
-    BatchKey Actor::batch_key() const
-    {
-      return BatchKey::null();
-    }
-
-    size_t Actor::batch_vert_size() const
-    {
-      assert(false);
-      return 0;
-    }
-
-    void Actor::batch_append(Ps::Sg::Batch& batch, Ps::Matrix4Stack&)
-    {
-      assert(false);
-    }
-
-    #endif
-
-    void Actor::set_shader(const Ps::Sg::Shader& shader)
+    void Actor::set_shader(const ShaderRef& shader)
     {
       impl->shader = shader;
     }
 
-    const Shader& Actor::shader() const
+    const ShaderRef& Actor::shader() const
     {
       return impl->shader;
     }
@@ -660,6 +655,7 @@ namespace Ps {
     {
       return static_actor_type();
     }
+
 
     /* ActorList */
     ActorList::iterator ActorList::find(const Actor* a)

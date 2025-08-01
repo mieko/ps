@@ -20,8 +20,8 @@ namespace Ps {
           assert(data != nullptr);
         }
 
-        void take_ref();
-        bool release_ref();
+        void ref_up();
+        bool ref_down();
 
         const std::type_info* typeinfo           = nullptr;
         void*                 data               = nullptr;
@@ -29,13 +29,13 @@ namespace Ps {
         size_t                ref_ct             = 1;
       };
 
-      void CacheEntry::take_ref()
+      void CacheEntry::ref_up()
       {
         assert(ref_ct >= 1);
         ++ref_ct;
       }
 
-      bool CacheEntry::release_ref()
+      bool CacheEntry::ref_down()
       {
         assert(ref_ct >= 1);
         if (--ref_ct == 0) {
@@ -100,7 +100,7 @@ namespace Ps {
       if (it == end(impl->map)) {
         return 0;
       } else {
-        it->second.take_ref();
+        it->second.ref_up();
         return it->second.data;
       }
     }
@@ -133,7 +133,7 @@ namespace Ps {
         return;
       }
       assert(it != end(impl->map));
-      if (it->second.release_ref()) {
+      if (it->second.ref_down()) {
         impl->map.erase(it);
       }
     }

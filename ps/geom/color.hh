@@ -10,49 +10,58 @@ namespace Ps {
   class Color
   {
   public:
-    Color(Float r, Float g, Float b, Float a = 1.0)
-     : r_(r), g_(g), b_(b), a_(a) {}
+    Color();    
+    Color(Float r, Float g, Float b, Float a = 1.0f);
 
-    Color()
-      : r_(0), g_(0), b_(0), a_(1) {}
+    Float               r() const { return r_; }
+    Float               g() const { return g_; }
+    Float               b() const { return b_; }
+    Float               a() const { return a_; }
 
-    Float         r() const { return r_; }
-    Float         g() const { return g_; }
-    Float         b() const { return b_; }
-    Float         a() const { return a_; }
+    const Color         alpha_multiply(Float f) const;
+    const Color         clamped() const;
 
-    Color         alpha_multiply(Float f) const;
-    Color         clamped() const;
+    bool                operator==(const Color& rhs) const;
+    bool                operator!=(const Color& rhs) const;
 
-    bool          operator==(const Color& rhs) const;
-    bool          operator!=(const Color& rhs) const;
+    static const Color  from_bytes(unsigned char r,
+                                   unsigned char g,
+                                   unsigned char b,
+                                   unsigned char a=0xff);
 
-    static Color  from_bytes(unsigned char r,
-                             unsigned char g,
-                             unsigned char b,
-                             unsigned char a=0xff);
+    void                to_bytes(unsigned char* r_out,
+                                 unsigned char* g_out,
+                                 unsigned char* b_out,
+                                 unsigned char* a_out = 0) const;
+    void                to_bytes(unsigned char* rgba) const;
 
-    void          to_bytes(unsigned char* r_out,
-                           unsigned char* g_out,
-                           unsigned char* b_out,
-                           unsigned char* a_out = 0) const;
-    void          to_bytes(unsigned char* rgba) const;
+    static const Color  black()   { return Color(0.0f, 0.0f, 0.0f); }
+    static const Color  white()   { return Color(1.0f, 1.0f, 1.0f); }
 
-    static Color  black()   { return Color(0.0, 0.0, 0.0); }
-    static Color  white()   { return Color(1.0, 1.0, 1.0); }
+    static const Color  red()     { return Color(1.0f, 0.0f, 0.0f); }
+    static const Color  green()   { return Color(0.0f, 1.0f, 0.0f); }
+    static const Color  blue()    { return Color(0.0f, 0.0f, 1.0f); }
 
-    static Color  red()     { return Color(1.0, 0.0, 0.0); }
-    static Color  green()   { return Color(0.0, 1.0, 0.0); }
-    static Color  blue()    { return Color(0.0, 0.0, 1.0); }
+    static const Color  cyan()    { return Color(0.0f, 1.0f, 1.0f); }
+    static const Color  magenta() { return Color(1.0f, 0.0f, 1.0f); }
+    static const Color  yellow()  { return Color(1.0f, 1.0f, 0.0f); }
 
-    static Color  cyan()    { return Color(0.0, 1.0, 1.0); }
-    static Color  magenta() { return Color(1.0, 0.0, 1.0); }
-    static Color  yellow()  { return Color(1.0, 1.0, 0.0); }
-
-  public:
+  private:
     Float r_, g_, b_, a_;
   };
 
+  
+  inline Color::Color()
+    : r_(1.0f), g_(1.0f), b_(1.0f), a_(1.0f)
+  {
+    ;
+  }
+
+  inline Color::Color(Float r, Float g, Float b, Float a)
+    : r_(r), g_(g), b_(b), a_(a)
+  {
+    ;
+  }
 
   inline bool Color::operator==(const Color& rhs) const
   {

@@ -178,12 +178,6 @@ namespace Ps {
       glfwSwapBuffers();
     }
 
-
-    Float GlfwDisplay::refresh_rate() const
-    {
-      return glfwGetWindowParam(GLFW_REFRESH_RATE);
-    }
-
     void GlfwDisplay::set_caption(const std::string& caption)
     {
       glfwSetWindowTitle(caption.c_str());

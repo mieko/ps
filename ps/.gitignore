@@ -1,0 +1,8 @@
+.DS_Store
+.gdb_history
+xcuserdata/
+*~.nib
+*~.xib
+*~
+*.mode1v3
+*.pbxuser

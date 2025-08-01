@@ -16,7 +16,7 @@
  *
  *   auto v = ps_property(obj_ptr, opacity);
  *
- * This works in Ps because of its consistant "something" and "set_something"
+ * This works in Ps because of its consistent "something" and "set_something"
  * getters and setters.
  *
  * v.get() and v.set(some_value) now work the same as obj_ptr->opacity(), and
@@ -36,6 +36,7 @@ namespace Ps {
     virtual ~AbstractProperty() {}
   };
 
+  
   template<typename T>
   class Property: public AbstractProperty
   {
@@ -49,6 +50,8 @@ namespace Ps {
   };
 
   
+  /* It's useful to have "unbound" member properties, so we add get/set which  
+   * take an instance. */
   template<typename T, typename PropType,
            typename GetterMethod, typename SetterMethod>
   class MemberProperty: public Property<PropType>
@@ -63,21 +66,47 @@ namespace Ps {
       ;
     }
 
-    MemberProperty<T, PropType, GetterMethod, SetterMethod>* clone() const
+    virtual MemberProperty<T, PropType, GetterMethod, SetterMethod>*
+    clone() const override
     {
       return new MemberProperty<T, PropType,
                                 GetterMethod, SetterMethod>(object,
-                                                            getter, setter);
+                                                            getter,
+                                                            setter);
+    }
+
+    virtual PropertyType get(T* object) const
+    {
+      assert(object != nullptr);
+      return (object->*getter)();
     }
 
     virtual PropertyType get() const override
     {
-      return (object->*getter)();
+      assert(bound());
+      return get(object);
+    }
+
+    virtual void set(T* object, const PropertyType& v) const
+    {
+      assert(object != nullptr);
+      (object->*setter)(v);
     }
 
     virtual void set(const PropertyType& v) const override
     {
-      (object->*setter)(v);
+      assert(bound());
+      set(object, v);
+    }
+
+    T* bound() const
+    {
+      return object;
+    }
+
+    void bind(T* obj)
+    {
+      this->object = obj;
     }
     
   private:
@@ -89,20 +118,16 @@ namespace Ps {
 
   namespace Impl {
     /* helper that deduces argument */
-    template<typename T> T
-    prop_k(T&);
+    template<typename T>
+    T prop_k(T&);
 
+    /* If given type T, and a getter method G, deduce T::G's return type */
     template<typename T, typename G>
     auto result_of_sig(const T* obj, G g) -> decltype((obj->*g)());
 
+    /* Same, but doesn't require instance */
     template<typename T, typename G>
     auto result_of_sig() -> decltype(result_of_sig((T*)0, (G)0));
-
-    template<typename T>
-    struct Identity {
-      typedef T Type;
-    };
-
   }
 
   /* This specific list of template params/signature allows for function
@@ -110,19 +135,20 @@ namespace Ps {
    * value, and for overloaded members, e.g., set_scale which has a 
    * few overloads.
    *
-   * Don't think too hard.
+   * Don't think too hard, it sucks.
    */
   template<typename TS, typename TG, typename ArgT, typename R1>
   MemberProperty<TS,
                 decltype(Impl::result_of_sig<TG, R1 (TG::*)() const>()),
                 R1 (TG::*)() const, void (TS::*)(ArgT)>
-  member_property(typename Impl::Identity<TS>::Type* obj,
+  member_property(TS* obj,
                   R1 (TG::*get)() const,
                   void (TS::*set)(ArgT))
   {
     return MemberProperty<TS,
                           decltype(Impl::result_of_sig<TG, R1 (TG::*)() const>()),
-                          R1 (TG::*)() const, void (TS::*)(ArgT)>(obj, get, set);
+                          R1 (TG::*)() const, void (TS::*)(ArgT)>
+         (obj, get, set);
   }
 
 }

@@ -25,7 +25,7 @@ namespace Ps {
 
     public:
       System*               inst        = nullptr;
-      Float                 scale       = 1.0;
+      Float                 scale       = 1.0f;
       ALCdevice*            device      = nullptr;
       ALCcontext*           context     = nullptr;
       std::deque<Source*>   sources;

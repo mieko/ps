@@ -8,7 +8,7 @@
 namespace Ps {
   namespace Backend {
 
-    class CoreTextTextRender: public TextRender
+    class CoreTextTextRender: public ::Ps::TextRender
     {
     public:
       std::string name() const override;

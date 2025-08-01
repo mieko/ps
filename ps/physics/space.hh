@@ -34,9 +34,9 @@ namespace Ps {
       Point   gravity() const;
 
       Rigid*  rigid_at_point(Point screen_pt,
-                            Size sz = Size(1.0, 1.0));
+                            Size sz = Size(1.0f, 1.0f));
 
-      void    add_borders(Float w, Float h, Float thickness = 50.0);
+      void    add_borders(Float w, Float h, Float thickness = 50.0f);
       void    set_debug_draw(b2Draw* d);
 
     public:

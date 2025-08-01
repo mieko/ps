@@ -5,131 +5,173 @@
 #include <cfloat>
 #include <iosfwd>
 
-#include <Box2D/Box2D.h>
-
 namespace Ps {
 
   class Point
   {
   public:
-    Float x, y;
-
-  public:
     Point();
     Point(Float x, Float y);
     Point(const Point& rhs);
 
-    static Point  zero();
-    static Point  one();
-    static Point  inf();
-    static Point  both(Float v);
+    void                set_x(Float x);
+    Float               x() const;
+    Float&              x();
+
+    void                set_y(Float y);
+    Float               y() const;
+    Float&              y();
 
 
-    bool          valid() const;
-    bool          is_normalized() const;
+    static const Point  zero();
+    static const Point  one();
+    static const Point  inf();
+    static const Point  max_finite();
+    static const Point  both(Float v);
 
-    static Point  from_angle(Float rads);
-    Float         to_angle() const;
+    bool         valid() const;
+    bool         is_normalized() const;
 
-    Point& operator=(const Point& rhs);
+    static
+    const Point  from_angle(Float rads);
+    
+    Float        to_angle() const;
 
-    bool   operator==(const Point& rhs) const;
-    bool   operator!=(const Point& rhs) const;
-    bool   operator< (const Point& rhs) const;
-    bool   operator> (const Point& rhs) const;
-    bool   operator<=(const Point& rhs) const;
-    bool   operator>=(const Point& rhs) const;
+    Point&       operator=(const Point& rhs);
 
-    Point  operator-() const;
+    bool         operator==(const Point& rhs) const;
+    bool         operator!=(const Point& rhs) const;
+    bool         operator< (const Point& rhs) const;
+    bool         operator> (const Point& rhs) const;
+    bool         operator<=(const Point& rhs) const;
+    bool         operator>=(const Point& rhs) const;
 
-    Point  operator+(const Point& rhs) const;
-    Point  operator+(Float d) const;
-    Point  operator-(const Point& rhs) const;
-    Point  operator-(Float d) const;
+    const Point  operator-() const;
 
-    Point  operator*(const Point& rhs) const;
-    Point  operator*(Float rhs) const;
+    const Point  operator+(const Point& rhs) const;
+    const Point  operator+(Float d) const;
+    const Point  operator-(const Point& rhs) const;
+    const Point  operator-(Float d) const;
 
-    Point operator/(const Point& rhs) const;
-    Point operator/(Float f) const;
+    const Point  operator*(const Point& rhs) const;
+    const Point  operator*(Float rhs) const;
 
-    Float  dist(const Point& rhs) const;
-    Float  distsq(const Point& rhs) const;
-    Float  dot(const Point& rhs) const;
-    Float  cross(const Point& rhs) const;
-    Float  length() const;
-    Float  lengthsq() const;
+    const Point  operator/(const Point& rhs) const;
+    const Point  operator/(Float f) const;
 
-    bool   collinear(const Point& a, const Point& c,
-                     Float threshold = PS_PIXEL_EPSILON) const;
+    Float        dist(const Point& rhs) const;
+    Float        distsq(const Point& rhs) const;
+    Float        dot(const Point& rhs) const;
+    Float        cross(const Point& rhs) const;
+    Float        length() const;
+    Float        lengthsq() const;
 
-    bool   on_segment(const Point& a, const Point& c,
-                      Float threshold = PS_PIXEL_EPSILON) const;
+    bool         collinear(const Point& a, const Point& c,
+                           Float threshold = PS_PIXEL_EPSILON) const;
 
-    Float  dist_from_line(const Point& a, const Point& c) const;
-    Float  signed_dist_from_line(const Point& a, const Point& b) const;
+    bool         on_segment(const Point& a, const Point& c,
+                            Float threshold = PS_PIXEL_EPSILON) const;
 
-    Point  slerp(const Point& dst, Float t) const;
-    Point  slerpconst(const Point& dst, Float a) const;
-    Point  lerp(const Point& dst, Float t) const;
-    Point  lerpconst(const Point& dst, Float d) const;
-    Point  vclamp(Float len) const;
-    Point  normalize() const;
+    Float        dist_from_line(const Point& a, const Point& c) const;
+    Float        signed_dist_from_line(const Point& a, const Point& b) const;
 
-    Point  floor() const;
-    Point  ceil() const;
-    Point  round();
+    const Point  slerp(const Point& dst, Float t) const;
+    const Point  slerpconst(const Point& dst, Float a) const;
+    const Point  lerp(const Point& dst, Float t) const;
+    const Point  lerpconst(const Point& dst, Float d) const;
+    const Point  vclamp(Float len) const;
+    const Point  normalize() const;
 
-    bool   either_axis_greater(const Point&) const;
+    const Point  floor() const;
+    const Point  ceil() const;
+    const Point  round() const;
 
-    operator b2Vec2() { return b2Vec2(x,y); }
-    Point(const b2Vec2& rhs)
-     : x(rhs.x), y(rhs.y) {}
+    bool         either_axis_greater(const Point&) const;
+
+  public:
+    Float x_, y_;
   };
 
   typedef Point Vec2;
 
   inline Point::Point()
-    : x(0), y(0)
+    : x_(0.0f), y_(0.0f)
   {
     ;
   }
 
   inline Point::Point(Float x, Float y)
-    : x(x), y(y)
+    : x_(x), y_(y)
   {
     ;
   }
 
   inline Point::Point(const Point& rhs)
-    : x(rhs.x), y(rhs.y)
+    : x_(rhs.x_), y_(rhs.y_)
   {
     ;
   }
 
-  inline Point Point::zero()
+  inline void Point::set_x(Float x)
   {
-    return Point(0, 0);
+    x_ = x;
   }
 
-  inline Point Point::one()
+  inline Float Point::x() const
   {
-    return Point(1.0, 1.0);
+    return x_;
   }
 
-  inline Point Point::inf()
+  inline Float& Point::x()
+  {
+    return x_;
+  }
+
+  inline void Point::set_y(Float y)
+  {
+    y_ = y;
+  }
+
+  inline Float Point::y() const
+  {
+    return y_;
+  }
+
+  inline Float& Point::y()
+  {
+    return y_;
+  }
+
+
+  inline const Point Point::zero()
+  {
+    return Point(0.0f, 0.0f);
+  }
+
+  inline const Point Point::one()
+  {
+    return Point(1.0f, 1.0f);
+  }
+
+  inline const Point Point::inf()
   {
     return both(std::numeric_limits<Float>::infinity());
   }
 
-  inline Point Point::both(Float v)
+  inline const Point Point::max_finite()
+  {
+    return both(std::numeric_limits<Float>::max());
+  }
+
+  inline const Point Point::both(Float v)
   {
     return Point(v, v);
   }
 
+
   inline bool Point::valid() const
   {
-    return std::isfinite(x) && std::isfinite(y);
+    return std::isfinite(x_) && std::isfinite(y_);
   }
 
   inline bool Point::is_normalized() const
@@ -137,28 +179,28 @@ namespace Ps {
     return *this >= Point::zero() && *this <= Point::one();
   }
 
-  inline Point Point::from_angle(Float rads)
+  inline const Point Point::from_angle(Float rads)
   {
     return Point(std::cos(rads), std::sin(rads));
   }
 
   inline Float Point::to_angle() const
   {
-    return std::atan2(y, x);
+    return std::atan2(y_, x_);
   }
 
 
   inline Point& Point::operator=(const Point& rhs)
   {
-    this->x = rhs.x;
-    this->y = rhs.y;
+    this->x_ = rhs.x_;
+    this->y_ = rhs.y_;
     return *this;
   }
 
 
   inline bool Point::operator==(const Point& rhs) const
   {
-    return x == rhs.x && y == rhs.y;
+    return x_ == rhs.x_ && y_ == rhs.y_;
   }
 
   inline bool Point::operator!=(const Point& rhs) const
@@ -168,7 +210,7 @@ namespace Ps {
 
   inline bool Point::operator<(const Point& rhs) const
   {
-    return (x < rhs.x || (x == rhs.x && y < rhs.y));
+    return (x_ < rhs.x_ || (x_ == rhs.x_ && y_ < rhs.y_));
   }
 
   inline bool Point::operator>(const Point& rhs) const
@@ -186,51 +228,51 @@ namespace Ps {
     return rhs <= *this;
   }
 
-  inline Point Point::operator-() const
+  inline const Point Point::operator-() const
   {
-    return Point(-x, -y);
+    return Point(-x_, -y_);
   }
 
-  inline Point Point::operator+(const Point& rhs) const
+  inline const Point Point::operator+(const Point& rhs) const
   {
-    return Point(x + rhs.x, y + rhs.y);
+    return Point(x_ + rhs.x_, y_ + rhs.y_);
   }
 
-  inline Point Point::operator+(Float d) const
+  inline const Point Point::operator+(Float d) const
   {
-    return Point(x+d, y+d);
+    return Point(x_ + d, y_ + d);
   }
 
-  inline Point Point::operator-(const Point& rhs) const
+  inline const Point Point::operator-(const Point& rhs) const
   {
-    return Point(x - rhs.x, y - rhs.y);
+    return Point(x_ - rhs.x_, y_ - rhs.y_);
   }
 
-  inline Point Point::operator-(Float d) const
+  inline const Point Point::operator-(Float d) const
   {
-    return Point(x-d, y-d);
+    return Point(x_ - d, y_ - d);
   }
 
-  inline Point Point::operator*(const Point& rhs) const
+  inline const Point Point::operator*(const Point& rhs) const
   {
-    return Point(x * rhs.x, y * rhs.y);
+    return Point(x_ * rhs.x_, y_ * rhs.y_);
   }
 
-  inline Point Point::operator*(const Float rhs) const
+  inline const Point Point::operator*(const Float rhs) const
   {
-    return Point(x * rhs, y * rhs);
+    return Point(x_ * rhs, y_ * rhs);
   }
 
-  inline Point Point::operator/(const Point& rhs) const
+  inline const Point Point::operator/(const Point& rhs) const
   {
-    assert(rhs.x != 0 && rhs.y != 0);
-    return Point(x / rhs.x, y / rhs.y);
+    assert(rhs.x_ != 0.0f && rhs.y_ != 0.0f);
+    return Point(x_ / rhs.x_, y_ / rhs.y_);
   }
 
-  inline Point Point::operator/(Float f) const
+  inline const Point Point::operator/(Float f) const
   {
-    assert(f != 0);
-    return Point(x/f, y/f);
+    assert(f != 0.0f);
+    return Point(x_ / f, y_ / f);
   }
 
   inline Float Point::dist(const Point& rhs) const
@@ -245,12 +287,12 @@ namespace Ps {
 
   inline Float Point::dot(const Point& rhs) const
   {
-    return (x * rhs.x) + (y * rhs.y);
+    return (x_ * rhs.x_) + (y_ * rhs.y_);
   }
 
   inline Float Point::cross(const Point& rhs) const
   {
-    return x * rhs.x - y * rhs.y;
+    return x_ * rhs.x_ - y_ * rhs.y_;
   }
 
   inline Float Point::length() const
@@ -260,7 +302,7 @@ namespace Ps {
 
   inline Float Point::lengthsq() const
   {
-    return x * x + y * y;
+    return x_ * x_ + y_ * y_;
   }
 
   inline bool Point::collinear(const Point& a, const Point& c,
@@ -276,18 +318,18 @@ namespace Ps {
   {
     const Point& b = *this;
     return b.collinear(a, c, threshold)
-      && b.x >= std::min(a.x, c.x) && b.x <= std::max(a.x, c.x);
+      && b.x_ >= std::min(a.x_, c.x_) && b.x_ <= std::max(a.x_, c.x_);
   }
 
   inline Float Point::signed_dist_from_line(const Point& a,
                                             const Point& b) const
   {
-    Point t = Point(b.x - a.x, b.y - a.y);
-    Float dd = std::sqrt(std::pow(t.x, 2) + std::pow(t.y, 2));
-    t = Point(t.x / dd, t.y / dd);
-    Point n(-t.y, t.x);
-    Point ac(this->x - a.x, this->y - a.y);
-    return ac.x * n.x + ac.y * n.y;
+    Point t = Point(b.x_ - a.x_, b.y_ - a.y_);
+    Float dd = std::sqrt(std::pow(t.x_, 2.0f) + std::pow(t.y_, 2.0f));
+    t = Point(t.x_ / dd, t.y_ / dd);
+    Point n(-t.y_, t.x_);
+    Point ac(this->x_ - a.x_, this->y_ - a.y_);
+    return ac.x_ * n.x_ + ac.y_ * n.y_;
   }
 
   inline Float Point::dist_from_line(const Point& a, const Point& c) const
@@ -296,64 +338,63 @@ namespace Ps {
   }
 
   /* Credit to Chipmunk for the following four */
-  inline Point Point::slerp(const Point& dst, Float t) const
+  inline const Point Point::slerp(const Point& dst, Float t) const
   {
     if (Float omega = std::acos(this->dot(dst))) {
-      Float denom = 1.0 / std::sin(omega);
-      return (*this * (std::sin((1.0 - t) * omega) * denom))
+      Float denom = 1.0f / std::sin(omega);
+      return (*this * (std::sin((1.0f - t) * omega) * denom))
                 + (dst * (std::sin(t * omega) * denom));
     } else {
       return *this;
     }
   }
 
-  inline Point Point::slerpconst(const Point& dst, Float a) const
+  inline const Point Point::slerpconst(const Point& dst, Float a) const
   {
     Float angle = std::acos(this->dot(dst));
-    return this->slerp(dst, std::min(a, angle) / angle);
+    return slerp(dst, std::min(a, angle) / angle);
   }
 
-  inline Point Point::lerp(const Point& dst, Float t) const
+  inline const Point Point::lerp(const Point& dst, Float t) const
   {
-    return (*this * (1.0 - t)) + (dst * t);
+    return (*this * (1.0f - t)) + (dst * t);
   }
 
-  inline Point Point::lerpconst(const Point& dst, Float d) const
+  inline const Point Point::lerpconst(const Point& dst, Float d) const
   {
     return *this +  (dst - *this).vclamp(d);
   }
 
-  inline Point Point::vclamp(Float len) const
+  inline const Point Point::vclamp(Float len) const
   {
-    return this->dot(*this) > (len*len)
-              ? this->normalize() * len
+    return dot(*this) > (len*len)
+              ? normalize() * len
               : *this;
   }
 
-  inline Point Point::normalize() const
+  inline const Point Point::normalize() const
   {
-    return *this * (1.0 / this->length());
+    return *this * (1.0f / length());
   }
 
-
-  inline Point Point::floor() const
+  inline const Point Point::floor() const
   {
-    return Point(std::floor(x), std::floor(y));
+    return Point(std::floor(x_), std::floor(y_));
   }
   
-  inline Point Point::ceil() const
+  inline const Point Point::ceil() const
   {
-    return Point(std::ceil(x), std::ceil(y));
+    return Point(std::ceil(x_), std::ceil(y_));
   }
 
-  inline Point Point::round()
+  inline const Point Point::round() const
   {
-    return Point(std::round(x), std::round(y));
+    return Point(std::round(x_), std::round(y_));
   }
 
   inline bool Point::either_axis_greater(const Point& rhs) const
   {
-    return x > rhs.x || y > rhs.y;
+    return x_ > rhs.x_ || y_ > rhs.y_;
   }
 
   ::std::ostream& operator<<(::std::ostream& os, const Point& pt);

@@ -29,7 +29,7 @@ namespace Ps {
       Actor*  viewport   = nullptr;
       Float   basis      = 1.0f;
       Point   position   = Point::zero();
-      Float   zoom       = 1.0;
+      Float   zoom       = 1.0f;
       bool    restrained = true;
     };
 
@@ -45,16 +45,16 @@ namespace Ps {
       position = p;
       Float mult = inst->scale();
 
-      Float adjx = p.x * mult,
-            adjy = p.y * mult;
+      Float adjx = p.x() * mult,
+            adjy = p.y() * mult;
 
       Size viewsize  = viewport->size();
       Size levelsize = level->size();
       if (restrained) {
-        adjx = clamp(adjx, viewsize.width() * 0.5,
-                           levelsize.width() * (mult - viewsize.width() * 0.5));
-        adjy = clamp(adjy, viewsize.height() * 0.5,
-                           levelsize.height() * (mult - viewsize.height() * 0.5));
+        adjx = clamp(adjx, viewsize.width() * 0.5f,
+                           levelsize.width() * (mult - viewsize.width() * 0.5f));
+        adjy = clamp(adjy, viewsize.height() * 0.5f,
+                           levelsize.height() * (mult - viewsize.height() * 0.5f));
       }
 
       scroll_to(level, Point(adjx, adjy));
@@ -129,8 +129,7 @@ namespace Ps {
 
     Point Camera::screen_center() const
     {
-      return Point(impl->viewport->size().width() * 0.5,
-                   impl->viewport->size().height() * 0.5);
+      return (impl->viewport->size() * 0.5f).to_vec2();
     }
 
     void Camera::touch()

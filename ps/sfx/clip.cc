@@ -23,8 +23,8 @@ namespace Ps {
       Impl() { ; }
       ~Impl();
       
-      void  add_ref();
-      void  release_ref();
+      void  ref_up();
+      void  ref_down();
       void  load_file(const std::string& s);
 
     public:
@@ -45,13 +45,13 @@ namespace Ps {
         alDeleteBuffers(1, &buffer_name);
     }
 
-    void Clip::Impl::add_ref()
+    void Clip::Impl::ref_up()
     {
       assert(ref_ct > 0);
       ++ref_ct;
     }
 
-    void Clip::Impl::release_ref()
+    void Clip::Impl::ref_down()
     {
       assert(ref_ct >= 1);
       if (--ref_ct == 0) {
@@ -128,12 +128,12 @@ namespace Ps {
     Clip::Clip(const Clip& rhs)
      : impl(rhs.impl)
     {
-      impl->add_ref();
+      impl->ref_up();
     }
 
     Clip::~Clip()
     {
-      impl->release_ref();
+      impl->ref_down();
     }
 
     Clip* Clip::clone() const
@@ -216,8 +216,9 @@ namespace Ps {
       assert(impl);
       if (b == this || b->impl == this->impl)
         return;
-      impl->release_ref();
-      b->impl->add_ref();
+
+      impl->ref_down();
+      b->impl->ref_up();
       this->impl = b->impl;
     }
 

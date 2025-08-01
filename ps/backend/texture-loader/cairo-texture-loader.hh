@@ -8,7 +8,7 @@
 namespace Ps {
   namespace Backend {
     
-    class CairoTextureLoader: public TextureLoader
+    class CairoTextureLoader: public ::Ps::TextureLoader
     {
     public:
       virtual std::string  name() const override;

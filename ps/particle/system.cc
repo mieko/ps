@@ -4,7 +4,9 @@
 
 #include <ps/core/clock.hh>
 #include <ps/backend/gl.hh>
-#include <ps/backend/mesh.hh>
+#include <ps/backend/mesh-ref.hh>
+#include <ps/backend/texture/texture-ref.hh>
+#include <ps/backend/texture-loader/texture-loader.hh>
 
 #include <ps/sg/texture.hh>
 #include <ps/sg/screen.hh>
@@ -32,7 +34,7 @@ namespace Ps {
     public:
       enum { NUM_VERTS = 6 };
 
-      Gl::t2f_c4f_v2f verts[NUM_VERTS];
+      t2f_c4f_v2f verts[NUM_VERTS];
       static void assign_from_particle(PEQuad* dst,
                                        System* emitter,
                                        const Size& size,
@@ -49,8 +51,8 @@ namespace Ps {
       assert(m.is_identity());
 
       m.translate(p->position());
-      m.rotate(p->rotation(), 0.0, 0.0, 1.0);
-      m.scale(p->scale(), p->scale(), 1.0);
+      m.rotate(p->rotation(), 0.0f, 0.0f, 1.0f);
+      m.scale(p->scale(), p->scale(), 1.0f);
 
       Rect plain(size);
       Rect r(plain.top_left() - plain.center(),
@@ -63,14 +65,15 @@ namespace Ps {
 
       Float total_alpha =  emitter->opacity() * p->color().a();
       Color c(p->color().r(), p->color().g(), p->color().b(), total_alpha);
+      const TextureRef& t = emitter->texture();
 
-      Gl::t2f_c4f_v2f verts[] = {
-        Gl::t2f_c4f_v2f(Vec2(0.0, 0.0), c, tl),
-        Gl::t2f_c4f_v2f(Vec2(0.0, 0.0), c, tl),
-        Gl::t2f_c4f_v2f(Vec2(0.0, 1.0), c, bl),
-        Gl::t2f_c4f_v2f(Vec2(1.0, 0.0), c, tr),
-        Gl::t2f_c4f_v2f(Vec2(1.0, 1.0), c, br),
-        Gl::t2f_c4f_v2f(Vec2(1.0, 1.0), c, br),
+      t2f_c4f_v2f verts[] = {
+        t2f_c4f_v2f(t.c(Vec2(0.0f, 0.0f)), c, tl),
+        t2f_c4f_v2f(t.c(Vec2(0.0f, 0.0f)), c, tl),
+        t2f_c4f_v2f(t.c(Vec2(0.0f, 1.0f)), c, bl),
+        t2f_c4f_v2f(t.c(Vec2(1.0f, 0.0f)), c, tr),
+        t2f_c4f_v2f(t.c(Vec2(1.0f, 1.0f)), c, br),
+        t2f_c4f_v2f(t.c(Vec2(1.0f, 1.0f)), c, br),
       };
 
       assert(sizeof(verts) / sizeof(*verts) == PEQuad::NUM_VERTS);
@@ -85,8 +88,8 @@ namespace Ps {
       bool                       infinite_tank = false;
 
       bool                       paused        = true;
-      Sg::Texture*               image         = nullptr;
-      Float                      flow_rate     = 1.0 / 15.0;
+      TextureRef*                texref        = nullptr;
+      Float                      flow_rate     = 1.0f / 15.0f;
       Float                      debt          = 0.0f;
       Float                      time          = 0.0f;
 
@@ -95,7 +98,7 @@ namespace Ps {
       std::vector<Initializer*>  initializers;
       std::vector<Action*>       actions;
 
-      Gl::Mesh                   mesh;
+      MeshRef                    mesh;
 
       System::BlendMode          blend_mode    = System::STANDARD;
       bool                       depth_test    = true;
@@ -106,7 +109,10 @@ namespace Ps {
         : inst(inst) { ; }
 
       void init();
+
+      void on_texture_load(const TextureLoader::TextureLoadEvent&);
       void on_game_tick(const ::Ps::Clock::TickEvent&);
+
       void apply_blend();
       void reset_blend();
 
@@ -114,12 +120,24 @@ namespace Ps {
 
     void System::Impl::init()
     {
-      inst->set_shader(Ps::Sg::Shader::t4f_c4f_v2f());
+      inst->set_shader(ShaderRef::t4f_c4f_v2f());
       inst->set_cull_to_screen(false);
       inst->set_reactive(false);
-
-      this->image = new Sg::Texture(0);
       inst->set_paused(true);
+    }
+
+    void System::Impl::on_texture_load(const TextureLoader::TextureLoadEvent& ev)
+    {
+      if (ev.user_data != inst) {
+        return;
+      }
+
+      ev.sender()->disconnect(this);
+      if (this->texref) {
+        delete this->texref;
+      }
+
+      this->texref = new TextureRef(ev.texture_info.surface);
     }
 
     void System::Impl::apply_blend()
@@ -238,7 +256,7 @@ namespace Ps {
         delete it;
       }
 
-      delete impl->image;
+      delete impl->texref;
       delete impl;
     }
 
@@ -272,15 +290,15 @@ namespace Ps {
       return impl->infinite_tank;
     }
 
-    void System::borrow_texture(Sg::Texture* t)
-    {
-      impl->image->set_size(t->surface_size());
-      impl->image->borrow_texture(t);
-    }
-
     void System::load_texture(const std::string& file)
     {
-      impl->image->load_from_file(file);
+      Ps::app->texture_loader()->connect(impl, &Impl::on_texture_load);
+      Ps::app->texture_loader()->load(file, this);
+    }
+
+    const TextureRef& System::texture() const
+    {
+      return *impl->texref;
     }
 
     void System::play()
@@ -355,7 +373,7 @@ namespace Ps {
     void System::bind_shader(const Ps::Matrix4 &mvp) const
     {
       Actor::bind_shader(mvp);
-      shader().bind_texture(*impl->image);
+      shader().bind_texture(*impl->texref);
     }
 
     void System::paint()
@@ -374,7 +392,7 @@ namespace Ps {
         work.set_identity();
         PEQuad::assign_from_particle(&impl->quads[i],
                                      this,
-                                     impl->image->surface_size(),
+                                     impl->texref->size(),
                                      &(impl->particles[i]),
                                      work);
       }

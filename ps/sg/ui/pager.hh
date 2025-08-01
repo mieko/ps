@@ -11,12 +11,13 @@ namespace Ps {
     class Pager: public Actor
     {
     public:
-      ps_sg_actor(Pager, ::Ps::Sg::Actor, "Ps::Sg::Pager");
-      ps_event(PagerEvent, ActorEvent);
+      ps_sg_actor(Pager, Actor, "Ps::Sg::Pager");
 
+      ps_event(PagerEvent, ActorEvent);
+      
       ps_event(PageChangeEvent, PagerEvent,
-               PagerPage*, prev,
-               PagerPage*, current);
+               PagerPage*, from,
+               PagerPage*, to);
 
     public:
       enum PagerOrientation {
@@ -27,7 +28,6 @@ namespace Ps {
     public:
       Pager(Actor* parent, const Rect& geometry);
       virtual ~Pager();
-
 
       void             set_orientation(PagerOrientation dir);
       PagerOrientation orientation() const;

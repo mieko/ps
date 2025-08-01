@@ -31,9 +31,9 @@ namespace Ps {
     Application* inst                      = nullptr;
 
     Clock*                  clock          = nullptr;
-    Backend::Display*       display        = nullptr;
-    Backend::TextureLoader* texture_loader = nullptr;
-    Backend::TextRender*    text_render    = nullptr;
+    Display*                display        = nullptr;
+    TextureLoader*          texture_loader = nullptr;
+    TextRender*             text_render    = nullptr;
     Sg::Screen*             screen         = nullptr;
     Sfx::System*            sfx            = nullptr;
     Asset::Resolver*        asset          = nullptr;
@@ -76,17 +76,17 @@ namespace Ps {
   }
 
 
-  Backend::TextureLoader* Application::texture_loader() const
+  TextureLoader* Application::texture_loader() const
   {
     return impl->texture_loader;
   }
 
-  Backend::TextRender* Application::text_render() const
+  TextRender* Application::text_render() const
   {
     return impl->text_render;
   }
 
-  Backend::Display* Application::display() const
+  Display* Application::display() const
   {
     return impl->display;
   }

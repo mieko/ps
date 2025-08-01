@@ -83,7 +83,7 @@ namespace Ps {
   public:
     typedef std::vector<Touch*> TouchList;
     enum {
-      MAX_TOUCHES = 6
+      MAX_TOUCHES = 8
     };
 
   public:

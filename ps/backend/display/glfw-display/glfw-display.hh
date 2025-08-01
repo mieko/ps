@@ -23,7 +23,6 @@ namespace Ps {
       virtual void        shutdown() override;
 
       virtual void        swap_buffers() override;
-      virtual Float       refresh_rate() const override;
 
       virtual void        set_caption(const std::string&) override;
 

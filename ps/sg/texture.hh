@@ -33,6 +33,7 @@
 namespace Ps {
 
   class Canvas;
+  class TextureRef;
 
   namespace Sg {
 
@@ -42,8 +43,13 @@ namespace Ps {
     public:
       ps_sg_actor(Texture, Actor, "Ps::Sg::Texture");
 
+    public:
       explicit Texture(Actor* parent, const Rect& rect = Rect());
+
       Texture(Actor* parent, const std::string& file);
+      Texture(Actor* parent, Canvas* canvas);
+      Texture(Actor* parent, TextureRef* texref);
+
       virtual ~Texture();
 
       virtual void      load_from_file(const std::string& file,
@@ -82,11 +88,7 @@ namespace Ps {
 
       virtual void      bind_shader(const Matrix4& mvp) const override;
 
-      #if PS_ENABLE_BATCH
-      virtual BatchKey  batch_key() const override;
-      virtual bool      can_batch() const override;
-      virtual void      batch_append(Batch& dst, Matrix4Stack& m) override;
-      #endif
+      const TextureRef& texture_ref() const;
 
     public:
 

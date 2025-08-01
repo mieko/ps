@@ -3,6 +3,10 @@
 
 namespace Ps {
   typedef float Float;
+
+  /* Float version to avoid double promotion */
+  constexpr Float PI  = 3.14159265358979323846f;
+  constexpr Float TAU = 2.0 * PI;
 }
 
 

@@ -5,7 +5,8 @@
 
 namespace Ps {
   namespace Svg {
-    PathData arc_to_curve(Float curx, Float cury,
+    PathData arc_to_curve(Float curx,
+                          Float cury,
                           const PathOp& p);
   }
 }

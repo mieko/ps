@@ -33,45 +33,40 @@
 #include <ps/canvas/canvas.hh>
 
 namespace Ps {
-  namespace Backend {
-
-    class TextureInfo
+  class TextureInfo
+  {
+  public:
+    TextureInfo(Canvas* surface, const Size& original_size)
+      : surface(surface), original_size(original_size)
     {
-    public:
-      TextureInfo(Canvas* surface, const Size& original_size)
-        : surface(surface), original_size(original_size)
-      {
-        ;
-      }
-      Canvas*  surface;
-      Size     original_size; /* size as on disk      */
-    };
+      ;
+    }
+    Canvas*  surface;
+    Size     original_size; /* size as on disk */
+  };
 
 
+  
+  class TextureLoader: public EventSource
+  {
+  public:
+    ps_event(TextureLoaderEvent);
+    ps_event(TextureLoadEvent, TextureLoaderEvent,
+             const TextureInfo&, texture_info,
+             void*,              user_data);
+    ps_event(TextureLoadFailEvent, TextureLoaderEvent,
+             void*, user_data);
+
+  public:
+    virtual               ~TextureLoader() {};
     
-    class TextureLoader: public EventSource
-    {
-    public:
-      ps_event(TextureLoaderEvent);
-      ps_event(TextureLoadEvent, TextureLoaderEvent,
-               const TextureInfo&, texture_info,
-               void*,              user_data);
-      ps_event(TextureLoadFailEvent, TextureLoaderEvent,
-               void*, user_data);
+  public:
+    virtual std::string   name() const = 0;
+    virtual bool          can_handle(const std::string& file) const = 0;
 
-    public:
-      virtual               ~TextureLoader() {};
-      
-    public:
-      virtual std::string   name() const = 0;
-      virtual bool          can_handle(const std::string& file) const = 0;
-
-      virtual void          load(const std::string& file, void* user_data,
-                                 const Size& size = Size()) = 0;
-    };
-
-    
-  }
+    virtual void          load(const std::string& file, void* user_data,
+                               const Size& size = Size()) = 0;
+  };
 }
 
 #endif

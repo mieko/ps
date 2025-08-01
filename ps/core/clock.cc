@@ -14,10 +14,10 @@ namespace Ps {
     Impl(Clock* inst,Float timestep);
     void smooth_tick(Float time, Float delta);
 
-    Clock*  inst           = nullptr;
-    Float   logic_hz       = 0.0;
-    Float   debt           = 0.0;
-    Float   last_iteration = -1.0;
+    Clock*  inst           =  nullptr;
+    Float   logic_hz       =  0.0f;
+    Float   debt           =  0.0f;
+    Float   last_iteration = -1.0f;
   };
 
 
@@ -33,7 +33,7 @@ namespace Ps {
      * we just unload all our debt and bust out a large delta. */
     debt += delta;
 
-    if (debt > logic_hz * 8.0) {
+    if (debt > logic_hz * 8.0f) {
       D.warn("Clock: unloading debt: ", debt);
       inst->emit(TickEvent(time, debt));
       debt = 0;

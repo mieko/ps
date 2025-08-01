@@ -25,16 +25,16 @@ namespace Ps {
 
     Float FpsSampler::fps() const
     {
-      return 1.0 / time_per_frame();
+      return 1.0f / time_per_frame();
     }
 
     Float FpsSampler::time_per_frame() const
     {
       if (samples.empty())
-        return 1.0;
+        return 1.0f;
 
       return std::accumulate(begin(samples),
-                             end(samples), 0.0) / samples.size();
+                             end(samples), 0.0f) / samples.size();
     }
 
   }

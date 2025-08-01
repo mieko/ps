@@ -4,6 +4,8 @@
 #include <iosfwd>
 #include <cmath>
 
+#include "point.hh"
+
 namespace Ps {
 
   class Rect;
@@ -11,61 +13,81 @@ namespace Ps {
   class Size
   {
   public:
-    Float w, h;
-
-  public:
     Size();
     Size(Float width, Float height);
     Size(const Rect&); /* implicit */
 
-    static Size zero();
+    static const Size from_vec2(Vec2 v);
+    const Vec2        to_vec2() const;
 
-    bool    operator==(const Size& rhs) const;
-    bool    operator!=(const Size& rhs) const;
-    bool    operator<(const Size& rhs) const;
-    bool    operator<=(const Size& rhs) const;
-    bool    operator>(const Size& rhs) const;
-    bool    operator>=(const Size& rhs) const;
-
-    Size    operator-(const Size&) const;
-    Size    operator+(const Size&) const;
-
-    Size    operator+(Float d) const;
-    Size    operator-(Float d) const;
-    Size    operator*(Float d) const;
-    Size    operator/(Float d) const;
+    static const Size zero();
 
 
-    Float   area() const;
-    Float   width() const;
-    Float   height() const;
-    bool    empty() const;
+    bool        operator==(const Size& rhs) const;
+    bool        operator!=(const Size& rhs) const;
+    bool        operator<(const Size& rhs) const;
+    bool        operator<=(const Size& rhs) const;
+    bool        operator>(const Size& rhs) const;
+    bool        operator>=(const Size& rhs) const;
 
-    bool    can_fit(const Size& r) const;
-    Size    ceil() const;
-    Size    floor() const;
+    const Size  operator-(const Size&) const;
+    const Size  operator+(const Size&) const;
+
+    const Size  operator+(Float d) const;
+    const Size  operator-(Float d) const;
+    const Size  operator*(Float d) const;
+    const Size  operator/(Float d) const;
+
+
+    Float       area() const;
+
+    Float       width() const;
+    Float       height() const;
+
+    Float       w() const;
+    Float       h() const;
+
+    bool        integer() const;
+    bool        empty() const;
+
+    bool        can_fit(const Size& r) const;
+    const Size  ceil() const;
+    const Size  floor() const;
+
+  private:
+    Float w_, h_;
   };
 
   inline Size::Size()
-    : w(0), h(0)
+    : w_(0), h_(0)
   {
     ;
   }
 
   inline Size::Size(Float width, Float height)
-    : w(width), h(height)
+    : w_(width), h_(height)
   {
     ;
   }
 
-  inline Size Size::zero()
+  inline const Size Size::from_vec2(Vec2 v)
+  {
+    return Size(v.x(), v.y());
+  }
+
+  inline const Vec2 Size::to_vec2() const
+  {
+    return Vec2(w_, h_);
+  }
+
+  inline const Size Size::zero()
   {
     return Size();
   }
 
   inline bool Size::operator==(const Size& rhs) const
   {
-    return w == rhs.w && h == rhs.h;
+    return w_ == rhs.w_ && h_ == rhs.h_;
   }
 
   inline bool Size::operator!=(const Size& rhs) const
@@ -77,7 +99,6 @@ namespace Ps {
   {
     return area() < rhs.area();
   }
-
 
   inline bool Size::operator<=(const Size& rhs) const
   {
@@ -94,69 +115,84 @@ namespace Ps {
     return !(*this < rhs);
   }
 
-  inline Size Size::operator-(const Size& rhs) const
+  inline const Size Size::operator-(const Size& rhs) const
   {
-    return Size(w - rhs.w, h - rhs.h);
+    return Size(w_ - rhs.w_, h_ - rhs.h_);
   }
 
-  inline Size Size::operator+(const Size& rhs) const
+  inline const Size Size::operator+(const Size& rhs) const
   {
-    return Size(w + rhs.w, h + rhs.h);
+    return Size(w_ + rhs.w_, h_ + rhs.h_);
   }
 
-  inline Size Size::operator+(Float d) const
+  inline const Size Size::operator+(Float d) const
   {
-    return Size(w + d, h + d);
+    return Size(w_ + d, h_ + d);
   }
 
-  inline Size Size::operator-(Float d) const
+  inline const Size Size::operator-(Float d) const
   {
-    return Size(w - d, h - d);
+    return Size(w_ - d, h_ - d);
   }
 
-  inline Size Size::operator*(Float d) const
+  inline const Size Size::operator*(Float d) const
   {
-    return Size(w * d, h * d);
+    return Size(w_ * d, h_ * d);
   }
 
-  inline Size Size::operator/(Float d) const
+  inline const Size Size::operator/(Float d) const
   {
-    return Size(w / d, h / d);
+    return Size(w_ / d, h_ / d);
   }
 
   inline Float Size::area() const
   {
-    return w * h;
+    return w_ * h_;
   }
 
   inline Float Size::width() const
   {
-    return w;
+    return w_;
   }
 
   inline Float Size::height() const
   {
-    return h;
+    return h_;
+  }
+
+  inline Float Size::w() const
+  {
+    return width();
+  }
+
+  inline Float Size::h() const
+  {
+    return height();
+  }
+
+  inline bool Size::integer() const
+  {
+    return (*this == ceil());
   }
 
   inline bool Size::empty() const
   {
-    return w == 0 && h == 0;
+    return w_ == 0 && h_ == 0;
   }
 
   inline bool Size::can_fit(const Size& r) const
   {
-    return w >= r.w && h >= r.h;
+    return w_ >= r.w_ && h_ >= r.h_;
   }
 
-  inline Size Size::ceil() const
+  inline const Size Size::ceil() const
   {
-    return Size(std::ceil(w), std::ceil(h));
+    return Size(std::ceil(w_), std::ceil(h_));
   }
 
-  inline Size Size::floor() const
+  inline const Size Size::floor() const
   {
-    return Size(std::floor(w), std::floor(h));
+    return Size(std::floor(w_), std::floor(h_));
   }
 
   std::ostream& operator<<(std::ostream& os, const Ps::Size& sz);  

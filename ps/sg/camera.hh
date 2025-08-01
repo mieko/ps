@@ -11,7 +11,7 @@ namespace Ps {
     class Camera
     {
     public:
-      Camera(Actor* level, Actor* viewport, Float basis = 1.0);
+      Camera(Actor* level, Actor* viewport, Float basis = 1.0f);
       ~Camera();
 
       void   set_zoom(Float v);

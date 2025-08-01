@@ -20,7 +20,7 @@ namespace Ps {
       static System* instance();
 
 
-      System(Float scale = 1.0);
+      System(Float scale = 1.0f);
       virtual ~System();
 
       void add_source(Source* src);

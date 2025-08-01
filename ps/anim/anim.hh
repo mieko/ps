@@ -14,18 +14,18 @@
 namespace Ps {
   namespace Anim {
 
-    using namespace Curve;
+    /* Bring in curves for the user */
+    using namespace ::Ps::Curve;
 
-    /* All angles in Ps are specified in radians.  These helpers are convert to 
-     * radians. */
+    /* All angles in Ps are specified in radians.  These helpers to them */
     inline Float degrees(Float deg)
     {
-      return deg * (M_PI / 180.0);
+      return deg * (PI / 180.0f);
     }
 
     inline Float revolutions(Float rev)
     {
-      return rev * (M_PI * 2.0);
+      return rev * (PI * 2.0f);
     }
 
     inline Updater* move_to(Ps::Sg::Actor* actor, Point v)
@@ -124,13 +124,6 @@ namespace Ps {
       return new DelayAction(duration);
     }
 
-
-    inline EmitAction* emit_action()
-    {
-      return new EmitAction();
-    }
-
-    
     template<typename ...Rest>
     inline EmitAction* emit_action(Rest... args)
     {
@@ -158,10 +151,7 @@ namespace Ps {
      * animate it. */
     inline Animation* animate(Action* action, bool paused = false)
     {
-      if (action) {
-        return new Animation(action, paused);
-      }
-      return nullptr;
+      return action ? new Animation(action, paused) : nullptr;
     }
 
 

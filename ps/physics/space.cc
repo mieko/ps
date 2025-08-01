@@ -1,8 +1,8 @@
 #include "space.hh"
 #include "rigid.hh"
 
-#include <Box2D/Box2D.h>
-#include <Box2d/Collision/Shapes/b2ChainShape.h>
+#include <ps/ext/box2d/Box2D/Box2D.h>
+#include <ps/ext/box2d/Box2d/Collision/Shapes/b2ChainShape.h>
 
 namespace Ps {
   
@@ -63,11 +63,13 @@ namespace Ps {
       get_rigids(contact, &ra, &rb);
 
       bool alive = true;
-      if (ra)
+      if (ra) {
         alive = ra->emit(BeginContactEvent(contact));
+      }
 
-      if (alive && rb)
+      if (alive && rb) {
         rb->emit(BeginContactEvent(contact));
+      }
     }
 
     void Space::DemuxContactListener::EndContact(b2Contact* contact)
@@ -77,11 +79,13 @@ namespace Ps {
       get_rigids(contact, &ra, &rb);
 
       bool alive = true;
-      if (ra)
+      if (ra) {
         alive = ra->emit(EndContactEvent(contact));
+      }
 
-      if (alive && rb)
+      if (alive && rb) {
         rb->emit(EndContactEvent(contact));
+      }
     }
 
 
@@ -93,7 +97,7 @@ namespace Ps {
 
       virtual bool ReportFixture(b2Fixture* fixture_in)
       {
-        if (fixture_in->TestPoint( b2Vec2(p.x, p.y))) {
+        if (fixture_in->TestPoint( b2Vec2(p.x(), p.y()))) {
           this->fixture = fixture_in;
           return false;
         }
@@ -106,7 +110,7 @@ namespace Ps {
 
 
     Space::Space()
-      : b2_world(new b2World(b2Vec2(0, 1200.0 * B2_SCALE)))
+      : b2_world(new b2World(b2Vec2(0, 1200.0f * B2_SCALE)))
     {
       b2BodyDef bd;
       this->b2_static_body = this->b2_world->CreateBody(&bd);
@@ -146,8 +150,7 @@ namespace Ps {
     void Space::step(Float delta)
     {
 
-      b2_world->Step(delta / 2.0, 10, 10);
-      b2_world->Step(delta / 2.0, 10, 10);
+      b2_world->Step(delta, 10, 10);
       b2_world->ClearForces();
 
       for (auto& it: rigids) {
@@ -167,11 +170,11 @@ namespace Ps {
 
     Rigid* Space::rigid_at_point(Point pt, Size sz)
     {
-      Rect r = Rect(sz / 2).centered_on(pt) * B2_SCALE;
+      Rect r = Rect(sz * 0.5f).centered_on(pt) * B2_SCALE;
 
       b2AABB aabb;
-      aabb.lowerBound = b2Vec2(r.top_left().x, r.top_left().y);
-      aabb.upperBound = b2Vec2(r.bottom_right().x, r.bottom_right().y);
+      aabb.lowerBound = b2Vec2(r.top_left().x(), r.top_left().y());
+      aabb.upperBound = b2Vec2(r.bottom_right().x(), r.bottom_right().y());
 
       QueryCallbackClosest cb(pt);
       b2_world->QueryAABB(&cb, aabb);
@@ -187,7 +190,7 @@ namespace Ps {
     void Space::set_gravity(Vec2 gvec)
     {
       Point scaled = gvec * B2_SCALE;
-      b2_world->SetGravity(b2Vec2(scaled.x, scaled.y));
+      b2_world->SetGravity(b2Vec2(scaled.x(), scaled.y()));
     }
 
     Point Space::gravity() const
@@ -202,14 +205,14 @@ namespace Ps {
       b2Body* body = b2_world->CreateBody(&bd);
 
       const b2Vec2 points[4] = {
-        b2Vec2(-1.0 * B2_SCALE,      (h - 1.0) * B2_SCALE),
-        b2Vec2((w + 1.0) * B2_SCALE, (h + 1.0) * B2_SCALE),
-        b2Vec2((w+1.0) * B2_SCALE,   -1.0 * B2_SCALE),
-        b2Vec2(-1.0 * B2_SCALE,      -1.0 * B2_SCALE),
+        b2Vec2(-1.0f * B2_SCALE,      (h - 1.0f) * B2_SCALE),
+        b2Vec2((w + 1.0f) * B2_SCALE, (h + 1.0f) * B2_SCALE),
+        b2Vec2((w + 1.0f) * B2_SCALE,    -1.0f * B2_SCALE),
+        b2Vec2(-1.0f * B2_SCALE,         -1.0f * B2_SCALE),
       };
       b2ChainShape loop;
       loop.CreateLoop(points, 4);
-      body->CreateFixture(&loop, 0.0);
+      body->CreateFixture(&loop, 0.0f);
     }
 
     void Space::set_debug_draw(b2Draw* d)

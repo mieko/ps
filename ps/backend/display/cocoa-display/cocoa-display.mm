@@ -122,11 +122,6 @@ namespace Ps {
       [[impl->view openGLContext] flushBuffer];
     }
 
-    Float CocoaDisplay::refresh_rate() const
-    {
-      return 1.0/60.0;
-    }
-
     void CocoaDisplay::set_caption(const std::string& s)
     {
       [impl->window setTitle: [NSString stringWithUTF8String:s.c_str()]];

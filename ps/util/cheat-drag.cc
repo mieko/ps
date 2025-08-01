@@ -74,7 +74,12 @@ void CheatDrag::Impl::on_drag_start(const Ps::DragGesture::StartEvent& ev)
   b2MouseJointDef jd;
   jd.bodyA = space->b2_static_body;
   jd.bodyB = rigid->b2_body;
-  jd.target = parent->screen_to_local(ev.pos) * B2_SCALE;
+
+  Ps::Point pp = parent->screen_to_local(ev.pos) * B2_SCALE;
+
+  jd.target = b2Vec2(pp.x(), pp.y());
+
+
   jd.maxForce = 1000.0 * rigid->b2_body->GetMass();
   this->mouse_joint = static_cast<b2MouseJoint*>(space->b2_world->CreateJoint(&jd));
   rigid->b2_body->SetAwake(true);
@@ -86,7 +91,8 @@ void CheatDrag::Impl::on_drag_start(const Ps::DragGesture::StartEvent& ev)
 
 void CheatDrag::Impl::on_drag_motion(const Ps::DragGesture::MotionEvent& ev)
 {
-  mouse_joint->SetTarget(parent->screen_to_local(ev.pos) * B2_SCALE);
+  Ps::Point p = parent->screen_to_local(ev.pos) * B2_SCALE;
+  mouse_joint->SetTarget(b2Vec2(p.x(), p.y()));
 }
 
 void CheatDrag::Impl::on_drag_end(const Ps::DragGesture::EndEvent& ev)

@@ -4,8 +4,8 @@
 #include <ps/geom/matrix4.hh>
 
 #include <ps/backend/gl.hh>
-#include <ps/backend/mesh.hh>
-#include <ps/sg/shader.hh>
+#include <ps/backend/mesh-ref.hh>
+#include <ps/backend/shader-ref.hh>
 
 #include <cassert>
 #include <stack>
@@ -13,16 +13,20 @@
 namespace Ps {
 
   namespace {
+
+    /* Contains the mesh uploaded, along with the matrix which was supplied. */
     struct StackEntry
     {
-      StackEntry(const Gl::Mesh& mesh, const Matrix4& mat4)
+      StackEntry(const MeshRef& mesh, const Matrix4& mat4)
         : mesh(mesh), mat4(mat4) {}
       
     public:
-      Gl::Mesh mesh;
+      MeshRef  mesh;
       Matrix4  mat4;
     };
+    
   }
+
 
   struct ClipManager::Impl
   {
@@ -39,6 +43,7 @@ namespace Ps {
 
   ClipManager::Impl* ClipManager::impl(new ClipManager::Impl);
 
+  
   /* Sets up for us to draw to the stencil buffer */
   void ClipManager::Impl::target_stencil_buffer(size_t         depth_level,
                                                 const Matrix4& projected,
@@ -52,14 +57,14 @@ namespace Ps {
     glStencilFunc(GL_EQUAL, depth_level, stencil_mask);
     glStencilOp(GL_KEEP, operation, operation);
 
-    const Sg::Shader& shader = Sg::Shader::c4f_v2f();
+    const ShaderRef& shader = ShaderRef::t4f_c4f_v2f();
     shader.bind();
     shader.bind_mvp(projected);
   }
 
+
   /* Puts us back into normal drawing mode.  But note that the bound shader 
-   * and matrix may have changed.  This is normal mode of operation in Ps.
-   */
+   * and matrix may have changed.  This is normal mode of operation in Ps. */
   void ClipManager::Impl::target_color_buffer(size_t depth_level)
   {
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
@@ -73,8 +78,8 @@ namespace Ps {
     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
   }
 
-  
-  void ClipManager::push(const Gl::Mesh& mesh, const Matrix4& mat4)
+  /* Sets up a clip region given a MeshRef.  We assume the mesh is white */
+  void ClipManager::push(const MeshRef& mesh, const Matrix4& mat4)
   {
     if (impl->meshes.empty()) {
       glEnable(GL_STENCIL_TEST);
@@ -92,22 +97,25 @@ namespace Ps {
   void ClipManager::push(const Rect& rect, const Matrix4& mat4)
   {
     Color c = Color::white();
-    Gl::c4f_v2f verts[] = {
-      Gl::c4f_v2f(c, rect.top_left()),
-      Gl::c4f_v2f(c, rect.top_left()),
-      Gl::c4f_v2f(c, rect.bottom_left()),
-      Gl::c4f_v2f(c, rect.top_right()),
-      Gl::c4f_v2f(c, rect.bottom_right()),
-      Gl::c4f_v2f(c, rect.bottom_right()),
+    Vec2  z = Point::zero();
+
+    t2f_c4f_v2f verts[] = {
+      t2f_c4f_v2f(z, c, rect.top_left()),
+      t2f_c4f_v2f(z, c, rect.top_left()),
+      t2f_c4f_v2f(z, c, rect.bottom_left()),
+      t2f_c4f_v2f(z, c, rect.top_right()),
+      t2f_c4f_v2f(z, c, rect.bottom_right()),
+      t2f_c4f_v2f(z, c, rect.bottom_right()),
     };
-    push(Gl::Mesh(sizeof(verts) / sizeof(*verts), verts), mat4);
+    push(MeshRef(sizeof(verts) / sizeof(*verts), verts), mat4);
   }
 
+  
   void ClipManager::pop()
   {
     assert(! impl->meshes.empty());
 
-    StackEntry entry = impl->meshes.top();
+    const StackEntry& entry = impl->meshes.top();
     
     impl->target_stencil_buffer(impl->meshes.size(), entry.mat4, GL_DECR);
 

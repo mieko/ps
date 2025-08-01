@@ -12,98 +12,99 @@ namespace Ps {
   class Matrix4
   {
   public:
+                          Matrix4();
+                          Matrix4(const Matrix4&);
+    explicit              Matrix4(Float* float16);
+
+    /* 3x2 2D, common, SVG, etc. */
+    explicit              Matrix4(Float xx, Float yx,
+                                  Float xy, Float yy,
+                                  Float x0, Float y0);
+
+    static const Matrix4  uninitialized();
+    static const Matrix4  zero();
+
+    bool                  is_identity() const;
+    void                  set_identity();
+
+    Float*                array();
+    const Float*          array() const;
+
+    Matrix4&              operator=(const Matrix4&);
+    bool                  operator==(const Matrix4&) const;
+    bool                  operator!=(const Matrix4&) const;
+    const Matrix4         operator*(const Matrix4&) const;
+    Matrix4&              operator*=(const Matrix4&);
+
+    /* col/row access */
+    Float&                operator()(size_t r, size_t c);
+    const Float&          operator()(size_t r, size_t c) const;
+
+    /* array-like access */
+    Float&                operator[](size_t i);
+    const Float&          operator[](size_t i) const;
+
+    void                  transform_point(Float* x, Float* y, Float* z,
+                                          Float* w) const;
+    const Point           transform_point(Point in) const;
+
+    Matrix4&              rotate(Float angler, Float x, Float y, Float z);
+    const Matrix4         rotated(Float angler, Float x, Float y, Float z) const;
+
+    /* 2D z-axis */
+    Matrix4&              rotate(Float angler);
+    const Matrix4         rotated(Float angler) const;
+
+    Matrix4&              translate(Float x, Float y, Float z);
+    const Matrix4         translated(Float x, Float y, Float z) const;
+    Matrix4&              translate(Point p);
+    const Matrix4         translated(Point p) const;
+
+    Matrix4&              scale(Float dx, Float dy, Float dz);
+    const Matrix4         scaled(Float dx, Float dy, Float dz) const;
+
+    Matrix4&              invert();
+    const Matrix4         inverted() const;
+
+    static const Matrix4  frustum(Float clipl,  Float clipr,
+                                  Float clipb,  Float clipt,
+                                  Float z_near, Float z_far);
+
+    static const Matrix4  perspective(Float fovy, Float aspect,
+                                      Float z_near, Float z_far);
+
+    static const Matrix4  ortho(Float left, Float right,
+                                Float bottom, Float top,
+                                Float nearval, Float farval);
+
+    static void           project(Float objx, Float objy, Float objz,
+                                  const Matrix4& modelview,
+                                  const Matrix4& projection,
+                                  const Rect&   viewport,
+                                  Float* outx, Float* outy, Float* outz,
+                                  bool invert_y = true);
+
+    static void           unproject(Float winx, Float winy, Float winz,
+                                    const Matrix4& modelview,
+                                    const Matrix4& projection,
+                                    const Rect&   viewport,
+                                    Float* outx, Float* outy, Float* outz);
+  private:
+    Matrix4(int);
+
+  public:
     // column ->
     Float xx, yx, zx, wx;
     Float xy, yy, zy, wy;
     Float xz, yz, zz, wz;
     Float xw, yw, zw, ww;
-
-    Matrix4();
-    Matrix4(const Matrix4&);
-    explicit Matrix4(Float* float16);
-
-    /* 3x2 2D, common, SVG, etc. */
-    explicit Matrix4(Float xx, Float yx,
-                     Float xy, Float yy,
-                     Float x0, Float y0);
-
-    static Matrix4  uninitialized();
-    static Matrix4  zero();
-
-    bool            is_identity() const;
-    void            set_identity();
-
-    Float*          array();
-    const Float*    array() const;
-
-    Matrix4&        operator=(const Matrix4&);
-    bool            operator==(const Matrix4&) const;
-    bool            operator!=(const Matrix4&) const;
-    Matrix4         operator*(const Matrix4&) const;
-    Matrix4&        operator*=(const Matrix4&);
-
-    /* col/row access */
-    Float&          operator()(size_t r, size_t c);
-    const Float&    operator()(size_t r, size_t c) const;
-
-    /* array-like access */
-    Float&          operator[](size_t i);
-    const Float&    operator[](size_t i) const;
-
-    void            transform_point(Float* x, Float* y, Float* z,
-                                    Float* w) const;
-    Point           transform_point(Point in) const;
-
-    Matrix4&        rotate(Float angler, Float x, Float y, Float z);
-    Matrix4         rotated(Float angler, Float x, Float y, Float z) const;
-
-    /* 2D z-axis */
-    Matrix4&        rotate(Float angler);
-    Matrix4         rotated(Float angler) const;
-
-    Matrix4&        translate(Float x, Float y, Float z);
-    Matrix4         translated(Float x, Float y, Float z) const;
-    Matrix4&        translate(Point p);
-    Matrix4         translated(Point p) const;
-
-    Matrix4&        scale(Float dx, Float dy, Float dz);
-    Matrix4         scaled(Float dx, Float dy, Float dz) const;
-
-    Matrix4&        invert();
-    Matrix4         inverted() const;
-
-    static Matrix4  frustum(Float clipl,  Float clipr,
-                            Float clipb,  Float clipt,
-                            Float z_near, Float z_far);
-
-    static Matrix4  perspective(Float fovy, Float aspect,
-                                Float z_near, Float z_far);
-
-    static Matrix4  ortho(Float left, Float right,
-                          Float bottom, Float top,
-                          Float nearval, Float farval);
-
-    static void     project(Float objx, Float objy, Float objz,
-                            const Matrix4& modelview,
-                            const Matrix4& projection,
-                            const Rect&   viewport,
-                            Float* outx, Float* outy, Float* outz,
-                            bool invert_y = true);
-
-    static void     unproject(Float winx, Float winy, Float winz,
-                              const Matrix4& modelview,
-                              const Matrix4& projection,
-                              const Rect&   viewport,
-                              Float* outx, Float* outy, Float* outz);
-  private:
-    Matrix4(int);
   };
 
   inline Matrix4::Matrix4()
-   : xx(1.0), yx(0.0), zx(0.0), wx(0.0),
-     xy(0.0), yy(1.0), zy(0.0), wy(0.0),
-     xz(0.0), yz(0.0), zz(1.0), wz(0.0),
-     xw(0.0), yw(0.0), zw(0.0), ww(1.0)
+   : xx(1.0f), yx(0.0f), zx(0.0f), wx(0.0f),
+     xy(0.0f), yy(1.0f), zy(0.0f), wy(0.0f),
+     xz(0.0f), yz(0.0f), zz(1.0f), wz(0.0f),
+     xw(0.0f), yw(0.0f), zw(0.0f), ww(1.0f)
   {
     ;
   }
@@ -138,12 +139,12 @@ namespace Ps {
     ;
   }
 
-  inline Matrix4 Matrix4::uninitialized()
+  inline const Matrix4 Matrix4::uninitialized()
   {
     return Matrix4((int) 1);
   }
 
-  inline Matrix4 Matrix4::zero()
+  inline const Matrix4 Matrix4::zero()
   {
     Matrix4 r = Matrix4::uninitialized();
     std::memset(&r, '\0', sizeof(Matrix4));
@@ -202,12 +203,9 @@ namespace Ps {
     return *this;
   }
 
-  inline Matrix4 Matrix4::operator*(const Matrix4& o) const
+  inline const Matrix4 Matrix4::operator*(const Matrix4& o) const
   {
-    if (this == &o)
-      return Matrix4(*this) * o;
-
-    Matrix4 m;
+    Matrix4 m = Matrix4::uninitialized();
     m.xx = xx * o.xx + xy * o.yx + xz * o.zx + xw * o.wx,
     m.xy = xx * o.xy + xy * o.yy + xz * o.zy + xw * o.wy,
     m.xz = xx * o.xz + xy * o.yz + xz * o.zz + xw * o.wz,
@@ -227,7 +225,6 @@ namespace Ps {
     m.wy = wx * o.xy + wy * o.yy + wz * o.zy + ww * o.wy,
     m.wz = wx * o.xz + wy * o.yz + wz * o.zz + ww * o.wz,
     m.ww = wx * o.xw + wy * o.yw + wz * o.zw + ww * o.ww;
-
     return m;
   }
 
@@ -278,20 +275,20 @@ namespace Ps {
     *w = wx * px + wy * py + wz * pz + ww * pw;
   }
 
-  inline Point Matrix4::transform_point(Point p) const
+  inline const Point Matrix4::transform_point(Point p) const
   {
-    return Point(xx * p.x + xy * p.y + xw,
-                 yx * p.x + yy * p.y + yw);
+    return Point(xx * p.x() + xy * p.y() + xw,
+                 yx * p.x() + yy * p.y() + yw);
   }
 
   inline Matrix4& Matrix4::rotate(Float angle)
   {
-    return rotate(angle, 0.0, 0.0, 1.0);
+    return rotate(angle, 0.0f, 0.0f, 1.0f);
   }
 
-  inline Matrix4 Matrix4::rotated(Float angle) const
+  inline const Matrix4 Matrix4::rotated(Float angle) const
   {
-    return rotated(angle, 0.0, 0.0, 1.0);
+    return rotated(angle, 0.0f, 0.0f, 1.0f);
   }
 
   inline Matrix4& Matrix4::rotate(Float angled, Float x, Float y, Float z)
@@ -302,12 +299,12 @@ namespace Ps {
 
   inline Matrix4& Matrix4::translate(Point p)
   {
-    return translate(p.x, p.y, 0.0);
+    return translate(p.x(), p.y(), 0.0f);
   }
 
-  inline Matrix4 Matrix4::translated(Point p) const
+  inline const Matrix4 Matrix4::translated(Point p) const
   {
-    return translated(p.x, p.y, 0.0);
+    return translated(p.x(), p.y(), 0.0f);
   }
 
   inline Matrix4& Matrix4::translate(Float x, Float y, Float z)
@@ -316,7 +313,7 @@ namespace Ps {
     return *this;
   }
 
-  inline Matrix4 Matrix4::scaled(Float dx, Float dy, Float dz) const
+  inline const Matrix4 Matrix4::scaled(Float dx, Float dy, Float dz) const
   {
     Matrix4 r(*this);
     r.scale(dx, dy, dz);

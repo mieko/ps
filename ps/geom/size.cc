@@ -6,14 +6,14 @@
 namespace Ps {
 
   Size::Size(const Rect& rect)
-    : w(rect.width()), h(rect.height())
+    : w_(rect.width()), h_(rect.height())
   {
     ;
   }
 
   std::ostream& operator<<(std::ostream& os, const Ps::Size& sz)
   {
-    os << "Size(" << sz.w << "," << sz.h << ")";
+    os << "Size(" << sz.w() << "," << sz.h() << ")";
     return os;
   }
 

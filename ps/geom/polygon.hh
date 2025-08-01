@@ -26,7 +26,7 @@ namespace Ps {
     bool        convex() const;
     Polygon     convex_hull() const;
 
-    Polygon     without_collinear(Float threshold = 0.0) const;
+    Polygon     without_collinear(Float threshold = 0.0f) const;
     Polygon     simplified(Float tolerance) const;
 
     void        signed_area_with_centroid(Float* signed_area,

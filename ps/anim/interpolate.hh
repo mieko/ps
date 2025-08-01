@@ -27,14 +27,14 @@ namespace Ps {
   template<>
   inline Size interpolate(const Size& begin, const Size& end, Float progress)
   {
-    return Size(interpolate(begin.w, end.w, progress),
-                interpolate(begin.h, end.h, progress));
+    return Size(interpolate(begin.w(), end.w(), progress),
+                interpolate(begin.h(), end.h(), progress));
   }
 
   template<>
   inline Rect interpolate(const Rect& begin, const Rect& end, Float progress)
   {
-    return Rect(interpolate(begin.top_left(),     end.top_left(),     progress ),
+    return Rect(interpolate(begin.top_left(),     end.top_left(),     progress),
                 interpolate(begin.bottom_right(), end.bottom_right(), progress));
   }
 

@@ -11,7 +11,7 @@ namespace Ps {
       Impl(Label* inst);
 
       void set_dirty(const char* why);
-      void on_text_render(const Ps::Backend::TextRender::TextRenderEvent& ev);
+      void on_text_render(const Ps::TextRender::TextRenderEvent& ev);
       void render();
 
     public:
@@ -19,7 +19,7 @@ namespace Ps {
       bool                           autosize = true;
       bool                           dirty    = true;
       std::string                    text;
-      Backend::TextLayoutDescription desc;
+      TextLayoutDescription desc;
     };
 
     Label::Impl::Impl(Label* inst)
@@ -33,7 +33,7 @@ namespace Ps {
       render();
     }
 
-    void Label::Impl::on_text_render(const Ps::Backend::TextRender::TextRenderEvent& ev)
+    void Label::Impl::on_text_render(const Ps::TextRender::TextRenderEvent& ev)
     {
       if (ev.user_data != inst) {
         return;
@@ -126,29 +126,29 @@ namespace Ps {
     void Label::set_italic(bool b)
     {
       if (is_italic() != b) {
-        impl->desc.font_style =  b ? Backend::FONT_STYLE_ITALIC :
-                                     Backend::FONT_STYLE_NORMAL;
+        impl->desc.font_style =  b ? FONT_STYLE_ITALIC :
+                                     FONT_STYLE_NORMAL;
         impl->set_dirty("set_italic");
       }
     }
 
     bool Label::is_italic() const
     {
-      return impl->desc.font_style == Backend::FONT_STYLE_ITALIC;
+      return impl->desc.font_style == FONT_STYLE_ITALIC;
     }
 
     void Label::set_bold(bool b)
     {
       if (is_bold() != b) {
-        impl->desc.font_weight = b ? Backend::FONT_WEIGHT_BOLD
-                                   : Backend::FONT_WEIGHT_NORMAL;
+        impl->desc.font_weight = b ? FONT_WEIGHT_BOLD
+                                   : FONT_WEIGHT_NORMAL;
         impl->set_dirty("set_bold");
       }
     }
 
     bool Label::is_bold() const
     {
-      return impl->desc.font_weight == Backend::FONT_WEIGHT_BOLD;
+      return impl->desc.font_weight == FONT_WEIGHT_BOLD;
     }
 
     void Label::set_color(const Color& c)

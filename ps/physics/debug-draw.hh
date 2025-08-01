@@ -1,7 +1,7 @@
 #ifndef PS_PHYSICS_DEBUG_DRAW_HH
 #define PS_PHYSICS_DEBUG_DRAW_HH
 
-#include <Box2D/Box2D.h>
+#include <ps/ext/box2d/Box2D/Box2D.h>
 
 #include <ps/canvas/pen.hh>
 

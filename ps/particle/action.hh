@@ -1,7 +1,7 @@
 #ifndef PS_SG_PARTICLE_ACTION_HH
 #define PS_SG_PARTICLE_ACTION_HH
 
-#include <ps/anim/curve.hh>
+#include <ps/geom/curve.hh>
 #include <ps/particle/system.hh>
 
 namespace Ps {
@@ -41,9 +41,9 @@ namespace Ps {
       void operator()(Float dt, System* sys, Particle* p)
       {
         Float time_alive = sys->time() - p->born_on();
-        p->set_energy(1.0 - (*curve)(time_alive / p->lifetime()));
+        p->set_energy(1.0f - (*curve)(time_alive / p->lifetime()));
 
-        if (p->energy() <= 0.0) {
+        if (p->energy() <= 0.0f) {
           p->kill();
         }
       }
@@ -82,8 +82,8 @@ namespace Ps {
       void operator()(Float dt, System*, Particle* p)
       {
         Float rrand = drand48();
-        Point mult((*curvex)(1.0), (*curvey)(1.0));
-        Point nvel = Point(rrand - 0.5, rrand - 0.5)
+        Point mult((*curvex)(1.0f), (*curvey)(1.0f));
+        Point nvel = Point(rrand - 0.5f, rrand - 0.5f)
                      * (mult * delta_pos);
         p->set_velocity(p->velocity() + nvel);
       }
@@ -115,9 +115,9 @@ namespace Ps {
 
       void operator()(Float dt, System* s, Particle* p)
       {
-        Float v = (*curve)(p->energy() * (1.0-dt));
-        Color c = p->color(); 
-        p->set_color(Color(c.r() * v, c.g() * v, c.b() * v, c.a() * v));
+        Float v = (*curve)(p->energy() * (1.0f - dt));
+        Color c = p->color().alpha_multiply(v);
+        p->set_color(c);
       }
 
     private:

@@ -39,7 +39,7 @@ namespace Ps {
 
     /* The main interface. */
     template<typename First, typename... Rest>
-    void operator()(const First& first, Rest... rest);
+    void operator()(const First& first, Rest&&... rest);
 
   private:
     /* for strings and const char*, we consider the first arg the format string */
@@ -60,16 +60,11 @@ namespace Ps {
     void collect_args(const First& first,
                       StringList& collector);
 
-    template<typename First, typename Head>
-    void collect_args(const First& first,
-                      StringList& collector,
-                      const Head& head);
-
     template<typename First, typename Head, typename... Rest>
     void collect_args(const First& first,
                       StringList& collector,
                       const Head& head,
-                      Rest... rest);
+                      Rest&&... rest);
   };
 
   
@@ -119,37 +114,27 @@ namespace Ps {
     auto_pformat(first, collector);
   }
 
-  /* last case with an argument */
-  template<typename First, typename Head>
-  inline void FormatLog::collect_args(const First& first,
-                                      StringList& collector,
-                                      const Head& head)
-  {
-    collector.push_back(stringize(head));
-    collect_args<First>(first, collector);
-  }
-
   /* general > 2 collector */
   template<typename First, typename Head, typename... Rest>
   inline void FormatLog::collect_args(const First& first,
                                       StringList& collector,
                                       const Head& head,
-                                      Rest... rest)
+                                      Rest&&... rest)
   {
     collector.push_back(stringize(head));
-    collect_args<First, Rest...>(first, collector, rest...);
+    collect_args(first, collector, rest...);
   }
 
   template<typename First, typename... Rest>
   inline void FormatLog::operator()(const First& first,
-                                    Rest... rest)
+                                    Rest&&... rest)
   {
     StringList collector;
-    collect_args<First, Rest...>(first, collector, rest...);
+    collect_args(first, collector, rest...);
   }
 
   template<typename... Rest>
-  std::string format(Rest... rest)
+  std::string format(Rest&&... rest)
   {
     std::ostringstream ss;
     (FormatLog(ss, ""))(rest...);

@@ -14,11 +14,12 @@ namespace Ps {
   namespace Sfx {
     class System;
   }
-  namespace Backend {
-    class Display;
-    class TextureLoader;
-    class TextRender;
-  }
+
+  class Display;
+  class TextureLoader;  
+  class TextRender;
+
+  
   namespace Asset {
     class Resolver;
     class Cache;
@@ -37,9 +38,9 @@ namespace Ps {
     virtual void ready();
 
   public:
-    Backend::TextureLoader* texture_loader() const;
-    Backend::TextRender*    text_render() const;
-    Backend::Display*       display() const;
+    TextureLoader*          texture_loader() const;
+    TextRender*             text_render() const;
+    Display*                display() const;
     Clock*                  clock() const;
     Sg::Screen*             screen() const;
     Sfx::System*            sound() const;

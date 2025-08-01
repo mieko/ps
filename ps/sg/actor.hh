@@ -16,13 +16,11 @@ namespace Ps {
   class Polygon;
   class Matrix4;
   class Matrix4Stack;
+  class ShaderRef;
 
   namespace Sg {
     class ActorList;
-    class Shader;
     class Screen;
-    class Batch;
-    class BatchKey;
   }
 }
 
@@ -124,8 +122,8 @@ namespace Ps {
       virtual Polygon            screen_polygon(const Matrix4* = 0) const;
       virtual Rect               screen_aabb(const Matrix4* = 0) const;
 
-      virtual const Shader&      shader() const;
-      virtual void               set_shader(const Shader& shader);
+      virtual const ShaderRef&   shader() const;
+      virtual void               set_shader(const ShaderRef& shader);
 
       virtual void               bind_shader(const Ps::Matrix4& mvp) const;
 
@@ -133,13 +131,7 @@ namespace Ps {
       virtual void               paint();
       virtual void               paint_children(Ps::Matrix4Stack&);
 
-      #if PS_ENABLE_BATCH
-      virtual bool               can_batch() const;
-      virtual BatchKey           batch_key() const;
-      virtual void               batch_append(Batch& batch,
-                                              Ps::Matrix4Stack& mat4);
-      virtual size_t             batch_vert_size() const;
-      #endif
+      virtual void               update_constraints() const;
 
     public:
       static const std::string&  static_actor_type();

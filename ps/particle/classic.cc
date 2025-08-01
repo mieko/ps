@@ -4,12 +4,12 @@ namespace Ps {
   namespace Particle {
 
     ClassicInitializer::ClassicInitializer()
-      : m_scale(0.5, 2.0),
-        m_direction(0.0, 2.0 * M_PI),
-        m_color(Color(0.0, 0.0, 0.0, 0.0),
-              Color(1.0, 1.0, 1.0, 1.0)),
-        m_velocity(20.0, 500.0),
-        m_emission_center(Point(0,0), Point(0,0))
+      : m_scale(0.5f, 2.0f),
+        m_direction(0.0f, 2.0f * PI),
+        m_color(Color(0.0f, 0.0f, 0.0f, 0.0f),
+                Color(1.0f, 1.0f, 1.0f, 1.0f)),
+        m_velocity(20.0f, 500.0f),
+    m_emission_center(Point::zero(), Point::zero())
     {
       ;
     }

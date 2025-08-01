@@ -53,14 +53,15 @@ namespace Ps {
       if (size == Size::zero()) {
         size = loaded_size;
       }
-
-      std::vector<uint32_t> backing_store(size.area());
-      CGContextRef context = CGBitmapContextCreate(&backing_store[0],
+      
+      Canvas backing_store(size);
+      CGContextRef context = CGBitmapContextCreate(backing_store.pixels(),
                                                    size.width(),
                                                    size.height(),
-                                                   8, 4 * size.width(),
+                                                   8, sizeof(Canvas::Pixel) * backing_store.pixel_stride(),
                                                    colorspace,
-                                                   kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
+                                                   kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host);
+
       CGContextClearRect(context, CGRectMake(0, 0, size.width(), size.height()));
       CGContextDrawImage(context, CGRectMake(0, 0, size.width(), size.height()), image);
 
@@ -68,12 +69,7 @@ namespace Ps {
       CGImageRelease(image);
       CGContextRelease(context);
 
-
-      Canvas surface((unsigned char*) &backing_store[0],
-                     size, 4 * size.width(),
-                     Canvas::FORMAT_ARGB8888);
-
-      emit(TextureLoadEvent(TextureInfo(&surface, loaded_size), user_data));      
+      emit(TextureLoadEvent(TextureInfo(&backing_store, loaded_size), user_data));
     }
     
   }

@@ -23,7 +23,7 @@ namespace Ps {
                   Rect geometry,
                   const std::string& file,
                   Inset inset);
-
+ 
       ~ScaleSprite();
 
       void  set_inset(Inset inset);
@@ -36,7 +36,8 @@ namespace Ps {
 
       /* The minimum size this object can be without weird overlapping edges,  
        * implies a zero content-size. */
-      Size  minimum_size() const;      
+      Size  minimum_size() const;
+
     public:
       void bind_shader(const Matrix4& mvp) const;
       void paint();

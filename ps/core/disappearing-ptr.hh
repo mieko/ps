@@ -12,25 +12,16 @@ namespace Ps {
    * to null.
    *
    * disappearing_ptr has no ownership semantics, it is merely an observer.
-   * When it DOES lose its object, it emits LostObjectEvent.  It is designed
-   * such that deleting the DisappearingPtr is always safe.
+   * It is designed such that deleting the DisappearingPtr is always safe.
    */
   
   template<typename T>
-  class DisappearingPtr: public ::Ps::EventSink,
-                         public ::Ps::EventSource
+  class DisappearingPtr: public ::Ps::EventSink
   {
   public:
-    ps_event(DisappearingPtrEvent);
-    ps_event(LostObjectEvent, DisappearingPtrEvent,
-             DisappearingPtr*, disappearing_ptr,
-             T*,               lost_object);
-
-  public:
-    /** Creates a disappearing_ptr from ptr.
-     *  ptr needs to be a EventSource descendant.
-     */
-    explicit DisappearingPtr(T* ptr = nullptr)
+    /* Creates a disappearing_ptr from ptr.
+     *  ptr needs to be a EventSource descendant.*/
+    DisappearingPtr(T* ptr = nullptr)
       : ptr(ptr)
     {
       if (ptr) {
@@ -114,7 +105,6 @@ namespace Ps {
   private:
     void on_destroy(const DestroyEvent&)
     {
-      emit(LostObjectEvent(this, ptr));
       this->ptr = nullptr;
     }
 

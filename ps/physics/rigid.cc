@@ -6,12 +6,12 @@
 
 #include "space.hh"
 
-#include <Box2D/Box2D.h>
+#include <ps/ext/box2d/Box2D/Box2D.h>
 #include <cassert>
 #include <algorithm>
 
-Ps::Float B2_SCALE   =  (0.0078125);
-Ps::Float B2_INVSCALE = (1.0 / B2_SCALE);
+Ps::Float B2_SCALE   =  (0.0078125f);
+Ps::Float B2_INVSCALE = (1.0f / B2_SCALE);
 
 namespace Ps {
   namespace Physics {
@@ -81,7 +81,7 @@ namespace Ps {
       assert_init();
 
       b2_body->SetLinearVelocity(b2Vec2(0, 0));
-      b2_body->SetTransform(b2Vec2(p.x * B2_SCALE, p.y * B2_SCALE),
+      b2_body->SetTransform(b2Vec2(p.x() * B2_SCALE, p.y() * B2_SCALE),
                                   b2_body->GetAngle());
 
       b2_body->SetAwake(true);

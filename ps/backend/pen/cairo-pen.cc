@@ -117,7 +117,8 @@ namespace Ps {
 
       impl->cr_surface = cairo_image_surface_create_for_data(surf->data(),
                                                              CAIRO_FORMAT_ARGB32,
-                                                             surf->size().w, surf->size().h,
+                                                             surf->size().w,
+                                                             surf->size().h,
                                                              surf->byte_stride());
       assert(impl->cr_surface);
       impl->cr = cairo_create(impl->cr_surface);
@@ -263,7 +264,7 @@ namespace Ps {
       cairo_save(impl->cr);
       cairo_translate(impl->cr, center.x, center.y);
       cairo_scale(impl->cr, rx, ry);
-      cairo_arc(impl->cr, 0, 0, 1.0, 0.0, 2 * M_PI);
+      cairo_arc(impl->cr, 0, 0, 1.0, 0.0, 2 * PI);
       cairo_restore(impl->cr);
 
       cairo_move_to(impl->cr, d1, d2);
@@ -275,7 +276,7 @@ namespace Ps {
       cairo_save(impl->cr);
       cairo_translate(impl->cr, center.x, center.y);
       cairo_scale(impl->cr, r.width() * 0.5, r.height() * 0.5);
-      cairo_arc(impl->cr, 0.0, 0.0, 1.0, 0.0, 2 * M_PI);
+      cairo_arc(impl->cr, 0.0, 0.0, 1.0, 0.0, 2 * PI);
       cairo_restore(impl->cr);
     }
 

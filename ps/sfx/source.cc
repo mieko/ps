@@ -34,7 +34,7 @@ namespace Ps {
     void Source::Impl::sync_voice()
     {
       if (inst->has_voice()) {
-        alSource3f(source_name, AL_POSITION, position.x, position.y, depth);
+        alSource3f(source_name, AL_POSITION, position.x(), position.y(), depth);
         alSourcef(source_name, AL_GAIN, gain);
         alSourcef(source_name, AL_PITCH, pitch_multiplier);
       }

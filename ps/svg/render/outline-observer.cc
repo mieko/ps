@@ -40,7 +40,6 @@ namespace Ps {
 
     void OutlineObserver::on_render_info(const Render::InfoEvent& ev)
     {
-      D.log("RENDER INFO");
       this->rect = ev.info.rect;
     }
 

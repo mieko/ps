@@ -8,11 +8,13 @@ namespace Ps {
 
     Mesh2d triangulate(const Mesh2d& in, bool triangle_strip)
     {
+      static_assert(sizeof(Float) == sizeof(TESSreal),
+                    "libtess2/Float mismatch");
+
       assert(! triangle_strip);
+      
       TESStesselator* tess2 = tessNewTess(0);
       for (auto& poly: in) {
-        static_assert(sizeof(Float) == sizeof(TESSreal),
-                      "libtess2/Float mismatch");
 
         Polygon ccw(poly);
         if (! ccw.ccw()) {

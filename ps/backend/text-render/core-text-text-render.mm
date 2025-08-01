@@ -86,10 +86,10 @@ namespace Ps {
       CGSize limits = CGSizeMake(CGFLOAT_MAX, CGFLOAT_MAX);
       if (bounds == Size::zero()) {
         ;
-      } else if (bounds.w > 0 && bounds.h == 0) {
-        limits.width = bounds.w;
-      } else if (bounds.w > 0 && bounds.h > 0) {
-        limits = CGSizeMake(bounds.w, bounds.h);
+      } else if (bounds.w() > 0 && bounds.h() == 0) {
+        limits.width = bounds.w();
+      } else if (bounds.w() > 0 && bounds.h() > 0) {
+        limits = CGSizeMake(bounds.w(), bounds.h());
       }
 
       CGSize actualcg =
@@ -97,24 +97,23 @@ namespace Ps {
                                                      CFRangeMake(0, 0), 0,
                                                      limits, 0);
       if (actualcg.width == 0 || actualcg.height == 0) {
-        actualcg = CGSizeMake(bounds.w, bounds.h);
+        actualcg = CGSizeMake(bounds.w(), bounds.h());
       }
 
       Size actual = Size(actualcg.width, actualcg.height).ceil();
 
       CGMutablePathRef path = CGPathCreateMutable();
-      CGPathAddRect(path, 0, CGRectMake(0,0, actual.w, actual.h));
+      CGPathAddRect(path, 0, CGRectMake(0,0, actual.w(), actual.h()));
       CTFrameRef frame = CTFramesetterCreateFrame(framesetter,
                                                   CFRangeMake(0, 0), path, NULL);
       CGPathRelease(path);
 
 
-      std::vector<uint32_t> backing_store(actual.w * actual.h * 4);
-
-      CGContextRef context = CGBitmapContextCreate(&backing_store[0],
-                                                   actual.w,
-                                                   actual.h,
-                                                   8, actual.w * 4,
+      Canvas backing_store(actual);
+      CGContextRef context = CGBitmapContextCreate(backing_store.pixels(),
+                                                   backing_store.size().w(),
+                                                   backing_store.size().h(),
+                                                   8, sizeof(Canvas::Pixel) * backing_store.pixel_stride(),
                                                    colorspace,
                                                    kCGImageAlphaPremultipliedFirst
                                                     | kCGBitmapByteOrder32Host);
@@ -136,15 +135,10 @@ namespace Ps {
       CGContextRelease(context);
 
 
-      Size output_size(std::max(actual.w, std::ceil(desc.bounds.w)),
-                       std::max(actual.h, std::ceil(desc.bounds.h)));
+      Size output_size(std::max(actual.w(), std::ceil(desc.bounds.w())),
+                       std::max(actual.h(), std::ceil(desc.bounds.h())));
 
-
-      Canvas surface((unsigned char*)&backing_store[0],
-                      actual, 4 * actual.width(),
-                      Canvas::FORMAT_ARGB8888);
-
-      TextRenderResult result(&surface, output_size);
+      TextRenderResult result(&backing_store, output_size);
       emit(TextRenderEvent(result, user_data));
 
       return true;

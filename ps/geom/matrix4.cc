@@ -34,19 +34,19 @@
 
 namespace Ps {
 
-  Matrix4 Matrix4::rotated(Float angle, Float x, Float y, Float z) const
+  const Matrix4 Matrix4::rotated(Float angle, Float x, Float y, Float z) const
   {
     bool optimized = false;
     Float xx, yy, zz, xy, yz, zx, xs, ys, zs, one_c;
     Matrix4 m;
 
-    Float a_rad = angle ;// * (M_PI / 180.0);
+    Float a_rad = angle;
     Float s = sin(a_rad);
     Float c = cos(a_rad);
 
-    if (x == 0.0) {
-      if (y == 0.0) {
-        if (z != 0.0) {
+    if (x == 0.0f) {
+      if (y == 0.0f) {
+        if (z != 0.0f) {
           optimized = true;
           /* rotate only around z-axis */
           m(0,0) = c;
@@ -64,7 +64,7 @@ namespace Ps {
         /* rotate only around y-axis */
         m(0,0) = c;
         m(2,2) = c;
-        if (y < 0.0) {
+        if (y < 0.0f) {
           m(0,2) = -s;
           m(2,0) = s;
         } else {
@@ -72,13 +72,13 @@ namespace Ps {
           m(2,0) = -s;
         }
       }
-    } else if (y == 0.0) {
-      if (z == 0.0) {
+    } else if (y == 0.0f) {
+      if (z == 0.0f) {
         optimized = true;
         /* rotate only around x-axis */
         m(1,1) = c;
         m(2,2) = c;
-        if (x < 0.0) {
+        if (x < 0.0f) {
           m(1,2) = s;
           m(2,1) = -s;
         } else {
@@ -91,7 +91,7 @@ namespace Ps {
     if (!optimized) {
       const Float mag = sqrt(x * x + y * y + z * z);
 
-      if (mag <= 1.0e-4) {
+      if (mag <= 1.0e-4f) {
         /* no rotation, leave mat as-is */
         return *this;
       }
@@ -109,7 +109,7 @@ namespace Ps {
       xs = x * s;
       ys = y * s;
       zs = z * s;
-      one_c = 1.0F - c;
+      one_c = 1.0f - c;
 
       /* We already hold the identity-matrix so we can skip some statements */
       m(0,0) = (one_c * xx) + c;
@@ -128,7 +128,7 @@ namespace Ps {
     return (*this * m);
   }
 
-  Matrix4 Matrix4::translated(Float x, Float y, Float z) const
+  const Matrix4 Matrix4::translated(Float x, Float y, Float z) const
   {
     Matrix4 r(*this);
     Float* m = &r(0,0);
@@ -149,7 +149,7 @@ namespace Ps {
   }
 
 
-  Matrix4 Matrix4::frustum(Float clipl,  Float clipr,
+  const Matrix4 Matrix4::frustum(Float clipl,  Float clipr,
                            Float clipb,  Float clipt,
                            Float z_near, Float z_far)
   {
@@ -168,36 +168,36 @@ namespace Ps {
     return r;
   }
 
-  Matrix4 Matrix4::ortho(Float left, Float right,
-                         Float bottom, Float top,
-                         Float nearval, Float farval)
+  const Matrix4 Matrix4::ortho(Float left, Float right,
+                               Float bottom, Float top,
+                               Float nearval, Float farval)
   {
     Matrix4 r;
-    r(0,0) = 2.0 / (right-left);
-    r(0,1) = 0.0;
-    r(0,2) = 0.0;
-    r(0,3) = -(right+left) / (right-left);
+    r(0,0) = 2.0f / (right-left);
+    r(0,1) = 0.0f;
+    r(0,2) = 0.0f;
+    r(0,3) = -(right + left) / (right - left);
 
-    r(1,0) = 0.0;
-    r(1,1) = 2.0 / (top-bottom);
-    r(1,2) = 0.0;
-    r(1,3) = -(top+bottom) / (top-bottom);
+    r(1,0) = 0.0f;
+    r(1,1) = 2.0f / (top-bottom);
+    r(1,2) = 0.0f;
+    r(1,3) = -(top + bottom) / (top - bottom);
 
-    r(2,0) = 0.0;
-    r(2,1) = 0.0;
-    r(2,2) = -2.0 / (farval-nearval);
-    r(2,3) = -(farval+nearval) / (farval-nearval);
+    r(2,0) = 0.0f;
+    r(2,1) = 0.0f;
+    r(2,2) = -2.0f / (farval - nearval);
+    r(2,3) = -(farval + nearval) / (farval - nearval);
 
-    r(3,0) = 0.0;
-    r(3,1) = 0.0;
-    r(3,2) = 0.0;
-    r(3,3) = 1.0;
+    r(3,0) = 0.0f;
+    r(3,1) = 0.0f;
+    r(3,2) = 0.0f;
+    r(3,3) = 1.0f;
     return r;
   }
 
-  Matrix4 Matrix4::perspective(Float fovy, Float a, Float z_near, Float z_far)
+  const Matrix4 Matrix4::perspective(Float fovy, Float a, Float z_near, Float z_far)
   {
-    Float ymax = z_near * tan(fovy * (M_PI / 360.0));
+    Float ymax = z_near * tan(fovy * (PI / 360.0f));
     return frustum(-ymax * a, ymax * a, -ymax, ymax, z_near, z_far);
   }
 
@@ -237,22 +237,22 @@ namespace Ps {
 #endif
 
     assert(viewport.x() == 0 && viewport.y() == 0);
-    Float in[4] = {objx, objy, objz, 1.0 };
+    Float in[4] = {objx, objy, objz, 1.0f };
     Float out[4];
 
     mult_matrix_vec4(modelview, in, out);
     mult_matrix_vec4(projection, out, in);
 
-    assert(in[3] != 0.0);
+    assert(in[3] != 0.0f);
 
     in[0] /= in[3]; assert(! isnan(in[0]));
     in[1] /= in[3]; assert(! isnan(in[1]));
     in[2] /= in[3]; assert(! isnan(in[2]));
 
     /* Map x, y and z to range 0-1 */
-    in[0] = in[0] * 0.5 + 0.5;
-    in[1] = in[1] * 0.5 + 0.5;
-    in[2] = in[2] * 0.5 + 0.5;
+    in[0] = in[0] * 0.5f + 0.5f;
+    in[1] = in[1] * 0.5f + 0.5f;
+    in[2] = in[2] * 0.5f + 0.5f;
 
     Float vx = viewport.x(), vy = viewport.y(),
           vw = viewport.width(), vh = viewport.height();
@@ -276,7 +276,7 @@ namespace Ps {
     assert(outx && outy && outz);
 
     Matrix4 final_matrix = (modelview * projection).inverted();
-    Float in[] = {winx, winy, winz, 1.0};
+    Float in[] = {winx, winy, winz, 1.0f};
 
     in[0] = (in[0] - viewport.x()) / viewport.width();
     in[1] = (in[1] - viewport.y()) / viewport.height();
@@ -288,7 +288,7 @@ namespace Ps {
 
     Float out[4];
     mult_matrix_vec4(final_matrix, in, out);
-    assert(out[3] != 0.0);
+    assert(out[3] != 0.0f);
 
     out[0] /= out[3];
     out[1] /= out[3];
@@ -298,7 +298,7 @@ namespace Ps {
     *outz = out[2];
   }
 
-  Matrix4 Matrix4::inverted() const
+  const Matrix4 Matrix4::inverted() const
   {
     const Matrix4&  m = *this;
     Matrix4 inv;
@@ -338,7 +338,7 @@ namespace Ps {
 
     Float det =  m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
 
-    assert(det != 0.0);
+    assert(det != 0.0f);
 
     for (size_t i = 0; i != 16; ++i)
       inv[i] *= det;

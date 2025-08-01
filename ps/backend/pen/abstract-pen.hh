@@ -93,11 +93,11 @@ namespace Ps {
       virtual void     push_group() = 0;
       virtual void     pop_group_and_paint(Float alpha=1.0) = 0;
 
-      virtual void    polyline(const Polygon& p);
-      virtual void    polygon(const Polygon& p);
-      virtual void    rectangle(const Rect& r);
-      virtual void    ellipse(Point center, Float rx, Float ry) = 0;
-      virtual void    ellipse(const Rect& r);
+      virtual void     polyline(const Polygon& p);
+      virtual void     polygon(const Polygon& p);
+      virtual void     rectangle(const Rect& r);
+      virtual void     ellipse(Point center, Float rx, Float ry) = 0;
+      virtual void     ellipse(const Rect& r);
 
     };
 

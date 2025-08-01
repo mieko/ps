@@ -22,7 +22,7 @@
 #include <math.h>
 #include "agg-bezier-arc.hh"
 
-#define pi M_PI
+#define pi ::Ps::PI
 namespace agg
 {
 
@@ -237,8 +237,8 @@ namespace agg
         for (size_t i = 2; i < m_arc.num_vertices()-2; i += 2) {
           Ps::Point p(*(m_arc.vertices() + i), *(m_arc.vertices() + i + 1));
           p = mtx.transform_point(p);
-          *(m_arc.vertices() + i) = p.x;
-          *(m_arc.vertices() + i + 1) = p.y;
+          *(m_arc.vertices() + i) = p.x();
+          *(m_arc.vertices() + i + 1) = p.y();
         }
 
 

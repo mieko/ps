@@ -23,8 +23,8 @@ namespace Ps {
       out->reserve(in.size());
 
       for (auto& it: in) {
-        out->push_back(ClipperLib::IntPoint(it.x * PS_POINT_FLOAT_TO_INT_SCALE,
-                                            it.y * PS_POINT_FLOAT_TO_INT_SCALE));
+        out->push_back(ClipperLib::IntPoint(it.x() * PS_POINT_FLOAT_TO_INT_SCALE,
+                                            it.y() * PS_POINT_FLOAT_TO_INT_SCALE));
       }
     }
 

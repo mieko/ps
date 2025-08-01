@@ -8,7 +8,7 @@
 namespace Ps {
   namespace Backend {
 
-    class CoreGraphicsTextureLoader: public TextureLoader
+    class CoreGraphicsTextureLoader: public ::Ps::TextureLoader
     {
     public:
       virtual std::string  name() const override;

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   style="display:inline"
+   width="4666"
+   height="1842.0092"
+   id="svg2"
+   version="1.1"
+   inkscape:version="0.48.0 r9654"
+   sodipodi:docname="map.svg"
+   inkscape:export-filename="/home/mike/Projects/ratform/data/geometry/night-forest.png"
+   inkscape:export-xdpi="90"
+   inkscape:export-ydpi="90">
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.9050968"
+     inkscape:cx="187.07746"
+     inkscape:cy="345.35108"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer2"
+     showgrid="true"
+     borderlayer="true"
+     inkscape:window-width="497"
+     inkscape:window-height="406"
+     inkscape:window-x="1456"
+     inkscape:window-y="183"
+     inkscape:window-maximized="0"
+     inkscape:snap-page="true"
+     inkscape:snap-grids="true"
+     inkscape:snap-to-guides="true"
+     inkscape:snap-nodes="false"
+     inkscape:snap-midpoints="false"
+     inkscape:snap-global="true"
+     inkscape:snap-bbox="true"
+     inkscape:snap-bbox-midpoints="false"
+     inkscape:object-paths="true"
+     inkscape:snap-intersection-paths="true"
+     inkscape:bbox-paths="true"
+     showguides="false"
+     objecttolerance="8"
+     gridtolerance="5"
+     guidetolerance="5"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:bbox-nodes="true"
+     inkscape:snap-bbox-edge-midpoints="true">
+    <inkscape:grid
+       spacingy="1px"
+       spacingx="1px"
+       dotted="false"
+       snapvisiblegridlinesonly="true"
+       enabled="true"
+       visible="true"
+       empspacing="64"
+       id="grid2816"
+       type="xygrid" />
+  </sodipodi:namedview>
+  <metadata
+     id="metadata3002">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs2822">
+    <color-profile
+       name="sRGB-IEC61966-2.1"
+       xlink:href="/usr/share/color/icc/sRGB.icm"
+       id="color-profile3986" />
+  </defs>
+  <script
+     id="script4955"
+     xlink:href="" />
+  <g
+     inkscape:groupmode="layer"
+     id="layer2"
+     inkscape:label="midground">
+    <path
+       style="fill:#c23171;fill-opacity:1;stroke:none;display:inline"
+       d="m 201.69754,1440.783 c 35.97513,55.4824 71.95027,110.9649 107.9254,166.4474 -35.7998,23.2128 -71.59955,46.4255 -107.39931,69.6382 -35.97514,-55.4824 -71.95027,-110.9649 -107.925414,-166.4474 35.799764,-23.2127 71.599564,-46.4255 107.399324,-69.6382 z"
+       id="red"
+       inkscape:connector-curvature="0" />
+    <path
+       style="fill:#1674be;fill-opacity:1;stroke:none;display:inline"
+       d="m 339.51276,1546.3231 c 58.04853,31.6682 116.09705,63.3364 174.14557,95.0047 -20.43398,37.4558 -40.86795,74.9117 -61.30193,112.3675 -58.04864,-31.6682 -116.09727,-63.3366 -174.14546,-95.0056 20.43416,-37.4555 40.86799,-74.911 61.30182,-112.3666 z"
+       id="blue"
+       inkscape:connector-curvature="0" />
+    <path
+       style="fill:#168271;fill-opacity:1;stroke:none;display:inline"
+       d="m 257.30745,1435.2218 c 60.43041,-26.8453 120.86079,-53.6907 181.29116,-80.5361 17.322,38.9927 34.64395,77.9855 51.96595,116.9782 -60.43051,26.8455 -120.86101,53.6909 -181.29189,80.5356 -17.3215,-38.9927 -34.64338,-77.9852 -51.96522,-116.9777 z"
+       id="green"
+       inkscape:connector-curvature="0" />
+    <rect
+       style="fill:#00ffcc;fill-opacity:1;stroke:none"
+       id="wtf"
+       width="216.55142"
+       height="112.69513"
+       x="584.05267"
+       y="1371.8729"
+       transform="matrix(0.96832447,0.24969527,-0.24969527,0.96832447,0,0)" />
+  </g>
+</svg>

@@ -6,15 +6,12 @@
 namespace Ps {
 
   DeferredCall::DeferredCall(const std::string& type,
-                             const std::string& note,
-                             std::size_t n)
-   : type_(type), note_(note), n(n)
+                             const std::string& note)
+   : type_(type), note_(note)
   {
-    assert(n > 0);
     D.assert_heap(this);
-
     Clock::instance()->connect(this,
-                               &DeferredCall::on_tick_event,
+                               &DeferredCall::on_tick,
                                Event::PRIORITY_FIRST);
   }
 
@@ -33,17 +30,10 @@ namespace Ps {
     return note_;
   }
 
-  std::size_t DeferredCall::call_index() const
+  void DeferredCall::on_tick(const Clock::TickEvent& ev)
   {
-    return n;
-  }
-
-  void DeferredCall::on_tick_event(const Clock::TickEvent& ev)
-  {
-    operator()();
-    if (--n == 0) {
-      delete this;
-    }
+    this->operator()();
+    delete this;
   }
 
 }

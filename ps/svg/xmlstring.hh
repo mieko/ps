@@ -14,10 +14,16 @@ namespace Ps {
     {
     public:
       explicit xmlstring(xmlChar* ptr)
-        : own(true), ptr(ptr) {}
+        : own(true), ptr(ptr)
+      {
+        ;
+      }
 
       explicit xmlstring(const xmlChar* ptr)
-       : own(false), ptr(ptr) {}
+        : own(false), ptr(ptr)
+      {
+        ;
+      }
 
       xmlstring(const xmlstring& rhs)
         : own(rhs.own), ptr(rhs.ptr)
@@ -65,8 +71,9 @@ namespace Ps {
 
       ~xmlstring()
       {
-        if (this->own)
+        if (this->own) {
           xmlFree(const_cast<xmlChar*>(ptr));
+        }
       }
 
     private:

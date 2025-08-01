@@ -19,7 +19,7 @@ namespace Ps {
     {
     public:
       explicit DrawVbo(const AnnotatedPolyList&,
-                       Float alpha = 1.0);
+                       Float alpha = 1.0f);
 
       virtual ~DrawVbo();
 

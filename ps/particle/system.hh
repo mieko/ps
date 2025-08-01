@@ -5,6 +5,8 @@
 #include "particle.hh"
 
 namespace Ps {
+  class TextureRef;
+
   namespace Sg {
     class Texture;
   }
@@ -21,15 +23,16 @@ namespace Ps {
     public:
       ps_sg_actor(System, Actor, "Ps::Sg::Particle::System");
 
-      explicit System(Sg::Actor* parent, Point p = Point(0,0));
+      explicit System(Sg::Actor* parent, Point p = Point::zero());
       System(Sg::Actor* parent, const Rect& r);
       virtual ~System();
 
       virtual void            add_initializer(Initializer*);
       virtual void            add_action(Action*);
 
-      virtual void            borrow_texture(Sg::Texture* t);
       virtual void            load_texture(const std::string&);
+
+      virtual const TextureRef& texture() const;
 
       virtual void            play();
       virtual void            set_paused(bool b);

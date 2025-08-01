@@ -23,9 +23,8 @@ namespace Ps {
     
     Animation* clone() const;
 
-    bool paused() const;
-    void set_paused(bool b);
-
+    bool  paused() const;
+    void  set_paused(bool b);
     Float duration() const;
 
   private:
@@ -42,6 +41,8 @@ namespace Ps {
     Float    last_time     = 0.0f;
     Float    pause_deficit = 0.0f;
     bool     is_paused     = false;
+
+    bool     saw_death     = false;
   };
 
 }

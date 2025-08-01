@@ -16,8 +16,8 @@ namespace Ps {
       assert(p.argc == 7);
 
       bool relative = (p.op == 'a');
-      double xoff = relative ? curx : 0.0;
-      double yoff = relative ? cury : 0.0;
+      Float xoff = relative ? curx : 0.0;
+      Float yoff = relative ? cury : 0.0;
 
       agg::bezier_arc_svg ba(curx, cury,
                              p.argv[0], p.argv[1], /* rx, ry */

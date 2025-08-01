@@ -40,7 +40,7 @@ namespace Ps {
       void parse_defs(xmlTextReader*);
 
       std::map<std::string, Element*> id_map;
-      std::vector<Element*> gradients;
+      std::vector<Element*>           gradients;
     };
 
     inline Size Document::declared_size() const

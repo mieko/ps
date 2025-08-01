@@ -17,6 +17,13 @@
 #include <cmath>
 
 namespace Ps {
+  namespace {
+    inline b2Vec2 bv(Point p)
+    {
+      return b2Vec2(p.x(), p.y());
+    }
+  }
+
   namespace Physics {
     struct Rigidizer::Impl
     {
@@ -65,8 +72,8 @@ namespace Ps {
       assert(! body);
 
       b2BodyDef bd;
-      bd.position.Set(pos.x * B2_SCALE,
-                      pos.y * B2_SCALE);
+      bd.position.Set(pos.x() * B2_SCALE,
+                      pos.y() * B2_SCALE);
       bd.type = desc.fixed ? b2_staticBody : b2_dynamicBody;
 
       body = world->CreateBody(&bd);
@@ -91,15 +98,13 @@ namespace Ps {
       assert(mesh);
       assert(desc.fixed);
 
-      b2Vec2 translate_left = (-(rect.translated_to(Point(0,0)).center()))
+      Vec2 translate_left = -(rect.translated_to(Point::zero()).center())
                                 * B2_SCALE;
       for (auto& poly: *mesh) {
         std::vector<b2Vec2> points;
         for (auto& vtx: poly) {
-          points.push_back(b2Vec2(vtx.x * B2_SCALE,
-                                  vtx.y * B2_SCALE)
-                            + translate_left
-                            + shape_offset);
+          points.push_back(bv((vtx * B2_SCALE)
+                              + translate_left + shape_offset));
         }
 
         b2ChainShape shape;
@@ -119,8 +124,8 @@ namespace Ps {
         create_poly_hull();
       }
 
-      b2Vec2 translate_left = (-(rect.translated_to(Point(0,0)).center()))
-                                * B2_SCALE;
+      Vec2 translate_left = (-(rect.translated_to(Point::zero()).center()))
+                             * B2_SCALE;
       Mesh2d polys = mesh->triangulated();
       for (auto& p: polys) {
         assert(p.ccw());
@@ -128,10 +133,8 @@ namespace Ps {
 
         /* b2 uses reverse-Z-stab you in the face. */
         for (auto& vtx: reversed(p)) {
-          vertices.push_back(b2Vec2(vtx.x * B2_SCALE,
-                                    vtx.y * B2_SCALE)
-                              + translate_left
-                              + shape_offset);
+          vertices.push_back(bv(vtx * B2_SCALE + translate_left + shape_offset));
+
         }
 
         b2PolygonShape shape;
@@ -148,18 +151,16 @@ namespace Ps {
     {
       assert(mesh);
       assert(desc.fixed);
-      b2Vec2 translate_left = (-(rect.translated_to(Point(0,0)).center()))
-                                * B2_SCALE;
+
+      Vec2 translate_left = (-(rect.translated_to(Point::zero()).center()))
+                            * B2_SCALE;
       Polygon hull = mesh->point_cloud().convex_hull();
       assert(hull.ccw());
 
       std::vector<b2Vec2> vertices;
 
       for (auto& vtx: reversed(hull)) {
-        vertices.push_back(b2Vec2(vtx.x * B2_SCALE,
-                                  vtx.y * B2_SCALE)
-                            + translate_left
-                            + shape_offset);
+        vertices.push_back(bv(vtx * B2_SCALE + translate_left + shape_offset));
       }
 
       b2ChainShape shape;
@@ -175,7 +176,7 @@ namespace Ps {
     {
       assert(mesh);
 
-      b2Vec2 translate_left = (-(rect.translated_to(Point(0,0)).center()))
+      Vec2 translate_left = (-(rect.translated_to(Point::zero()).center()))
                                 * B2_SCALE;
       Polygon hull;
       if (mesh->size() == 1 &&
@@ -201,10 +202,7 @@ namespace Ps {
 
         std::vector<b2Vec2> vertices;
         for (auto& vtx: reversed(p)) {
-          vertices.push_back(b2Vec2(vtx.x * B2_SCALE,
-                                    vtx.y * B2_SCALE)
-                              + translate_left
-                              + shape_offset);
+          vertices.push_back(bv(vtx * B2_SCALE + translate_left + shape_offset));
         }
 
         b2PolygonShape shape;
@@ -223,7 +221,7 @@ namespace Ps {
 
       /* half-width extends */
       Rect r = (rect * B2_SCALE) * 0.5;
-      shape.SetAsBox(r.width(), r.height(), shape_offset, 0);
+      shape.SetAsBox(r.width(), r.height(), bv(shape_offset), 0);
 
       b2FixtureDef fd;
       fd.shape = &shape;
@@ -237,7 +235,7 @@ namespace Ps {
                                 rect.height()) / 2.0) * B2_SCALE;
       b2CircleShape shape;
       shape.m_radius = radius;
-      shape.m_p = shape_offset;
+      shape.m_p = bv(shape_offset);
 
       b2FixtureDef fd;
       fd.shape = &shape;

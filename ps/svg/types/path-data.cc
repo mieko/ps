@@ -29,25 +29,30 @@ namespace Ps {
 
       void eat_spaces(const char*& s)
       {
-        if (*s == 0)
+        if (*s == 0) {
           return;
-        while (*s != '\0' && (isspace((int)*s) || *s == ','))
+        }
+
+        while (*s != '\0' && (isspace((int)*s) || *s == ',')) {
           ++s;
+        }
       }
 
       bool read_float(const char*& s, Float* d)
       {
         eat_spaces(s);
 
-        if (*s == 0 || is_path(*s))
+        if (*s == 0 || is_path(*s)) {
           return false;
+        }
 
         char* end;
 
         *d = strtod(s, &end);
 
-        if (*d == 0.0 && s == end)
+        if (*d == 0.0 && s == end) {
           return false;
+        }
 
         s = end;
         return true;
@@ -56,10 +61,11 @@ namespace Ps {
       size_t read_floats(size_t n, const char*& sp, Float* d)
       {
         for (size_t i = 0; i != n; ++i) {
-          if (! read_float(sp, d))
+          if (! read_float(sp, d)) {
             return i;
-          else
+          } else {
             ++d;
+          }
         }
         return n;
       }
@@ -69,8 +75,9 @@ namespace Ps {
       * conversions, etc */
       bool read_pathop(const char*& s, bool first, PathData* dest)
       {
-        if (*s == 0)
+        if (*s == 0) {
           return false;
+        }
 
         assert(is_path(*s));
         /* we use this as a buffer throughout. */
@@ -249,10 +256,12 @@ namespace Ps {
       const char* s = str.c_str();
       while (*s) {
         eat_spaces(s);
-        if (! is_path(*s))
+        if (! is_path(*s)) {
           break;
-        if (! read_pathop(s, first, &result))
+        }
+        if (! read_pathop(s, first, &result)) {
           break;
+        }
         first = false;
       }
       return result;

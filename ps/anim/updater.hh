@@ -231,7 +231,7 @@ namespace Ps
 }
 
 /* As of now, the implementation does not require a macro, but for consistency 
- * with ps_property, we define it anyway. */
+ * with ps_property/ps_property_updater, we define it anyway. */
 #define ps_updater(...) ::Ps::updater(__VA_ARGS__)
 
 #define ps_property_updater(obj, prop, dest) \

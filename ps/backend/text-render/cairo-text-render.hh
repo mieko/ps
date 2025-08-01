@@ -11,7 +11,7 @@
 namespace Ps {
   namespace Backend {
 
-    class CairoTextRender: public TextRender
+    class CairoTextRender: public ::Ps::TextRender
     {
     public:
       std::string name() const override;

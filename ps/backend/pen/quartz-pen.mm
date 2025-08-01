@@ -49,10 +49,11 @@ namespace Ps {
       this->colorspace = CGColorSpaceCreateDeviceRGB();
 
       this->context =
-        CGBitmapContextCreate(canvas->data(),
-                              ceil(canvas->size().width()),
-                              ceil(canvas->size().height()),
-                              8, canvas->byte_stride(), colorspace,
+        CGBitmapContextCreate(canvas->pixels(),
+                              canvas->size().width(),
+                              canvas->size().height(),
+                              8, sizeof(Canvas::Pixel) * canvas->size().width(),
+                              colorspace,
                               kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host);
       assert(context != 0);
 
@@ -94,7 +95,6 @@ namespace Ps {
       impl->release_context();
 
       delete impl->owned_canvas;
-
       delete impl->current_paint;
       delete impl;
     }
@@ -140,8 +140,8 @@ namespace Ps {
 
 
       for (auto& stop: g.stops) {
-        CGFloat rgba[] = {stop.color.r(), stop.color.g(),
-                          stop.color.b(), stop.color.a() };
+        Color c = stop.color;
+        CGFloat rgba[] = {c.r(), c.g(), c.b(), c.a() };
         components.insert(end(components), rgba, rgba + sizeof(rgba)/sizeof(*rgba));
         locations.push_back(stop.offset);
       }
@@ -173,8 +173,8 @@ namespace Ps {
           Point pa = m.transform_point(Point(g->linear.x1, g->linear.y1));
           Point pb = m.transform_point(Point(g->linear.x2, g->linear.y2));
 
-          CGPoint cpa = CGPointMake(pa.x, pa.y);
-          CGPoint cpb = CGPointMake(pb.x, pb.y);
+          CGPoint cpa = CGPointMake(pa.x(), pa.y());
+          CGPoint cpb = CGPointMake(pb.x(), pb.y());
 
           CGContextDrawLinearGradient(impl->context, impl->gradient, cpa, cpb,
                                       kCGGradientDrawsBeforeStartLocation
@@ -193,8 +193,8 @@ namespace Ps {
           Float r2 = endcenter.dist(m.transform_point(endrunsc));
 
           CGContextDrawRadialGradient(impl->context, impl->gradient,
-                                      CGPointMake(startcenter.x, startcenter.y), r1,
-                                      CGPointMake(endcenter.x, endcenter.y), r2,
+                                      CGPointMake(startcenter.x(), startcenter.y()), r1,
+                                      CGPointMake(endcenter.x(), endcenter.y()), r2,
                                       kCGGradientDrawsBeforeStartLocation
                                        | kCGGradientDrawsAfterEndLocation);
         }
@@ -236,12 +236,12 @@ namespace Ps {
 
     void QuartzPen::move_to(Point point)
     {
-      CGContextMoveToPoint(impl->context, point.x, point.y);
+      CGContextMoveToPoint(impl->context, point.x(), point.y());
     }
 
     void QuartzPen::line_to(Point point)
     {
-      CGContextAddLineToPoint(impl->context, point.x, point.y);
+      CGContextAddLineToPoint(impl->context, point.x(), point.y());
     }
 
     void QuartzPen::ellipse(Point p, Float rx, Float ry)
@@ -251,7 +251,7 @@ namespace Ps {
         cp = CGContextGetPathCurrentPoint(impl->context);
       }
 
-      CGRect r = CGRectMake(p.x-rx, p.y-ry, 2*rx, 2*ry);
+      CGRect r = CGRectMake(p.x()-rx, p.y()-ry, 2 * rx, 2 * ry);
       CGContextAddEllipseInRect(impl->context, r);
 
       if (! CGPointEqualToPoint(cp, CGPointZero)) {
@@ -277,7 +277,9 @@ namespace Ps {
 
     void QuartzPen::curve_to(Point c1, Point c2, Point p)
     {
-      CGContextAddCurveToPoint(impl->context,  c1.x, c1.y, c2.x, c2.y, p.x, p.y);
+      CGContextAddCurveToPoint(impl->context,  c1.x(), c1.y(),
+                                               c2.x(), c2.y(),
+                                               p.x(), p.y());
     }
 
     void QuartzPen::save()
@@ -434,7 +436,7 @@ namespace Ps {
             /* FIXME: and this one too. */
             assert(! cb->dst->empty());
             Polygon& running = cb->dst->back();
-  //          running.push_back(translated(cb->context, e->points[0], cb->height, cb->tr));
+            running.push_back(translated(cb->context, e->points[0], cb->height, cb->tr));
             running.push_back(translated(cb->context, e->points[1], cb->height, cb->tr));
             break;
           }

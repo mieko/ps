@@ -15,15 +15,15 @@ namespace Ps {
    * we may want more dynamic information for serialization, etc.
    */
   
-  #define ps_action(T, P)                                              \
-    static const std::string& static_action_name()                     \
-    {                                                                  \
-      static const std::string r( #T " < " + P::static_action_name()); \
-      return r;                                                        \
-    }                                                                  \
-    virtual const std::string& action_name() const                     \
-    {                                                                  \
-      return static_action_name();                                     \
+  #define ps_action(T, P)                                               \
+    static const std::string& static_action_name()                      \
+    {                                                                   \
+      static const std::string r( P::static_action_name() + " < " #T ); \
+      return r;                                                         \
+    }                                                                   \
+    virtual const std::string& action_name() const                      \
+    {                                                                   \
+      return static_action_name();                                      \
     }
 
   
@@ -128,7 +128,7 @@ namespace Ps {
     InstantAction* clone() const override = 0;
   };
 
-  
+
   /* When triggerred, it emits the arguments given in its constructor, which
    * are forwarded directly to EventSource::connect.  It emits ActionEvent
    */
@@ -136,7 +136,7 @@ namespace Ps {
                     public EventSource
   {
   public:
-    ps_event(ActionEvent);
+    ps_event(EmitActionEvent);
 
   public:
     ps_action(EmitAction, InstantAction);
@@ -160,7 +160,8 @@ namespace Ps {
 
     void set(Float time) override
     {
-      emit(ActionEvent());
+      D.log("EMITTING this=%", this);
+      emit(EmitActionEvent());
     }
   };
 
@@ -422,7 +423,7 @@ namespace Ps {
      : FiniteTimeAction(action->duration() * times), action(action),
        times(times), instant_times(0)
     {
-      if (action->duration() == 0) {
+      if (action->duration() == 0.0f) {
         instant_times = (size_t) times;
       }
     }

@@ -39,7 +39,7 @@ namespace Ps {
   AnnotatedPoly::AnnotatedPoly(AnnotatedPoly::Type type,
                                const Color& color,
                                const Mesh2d& polys)
-  : type(type), color(color), polys(polys)
+    : type(type), color(color), polys(polys)
   {
     ;
   }

@@ -71,6 +71,8 @@ namespace Ps {
                                                               bundle: nil];
   vc.view = view;
   vc.delegate = self;
+  vc.preferredFramesPerSecond = 60.0;
+  
   self.window.rootViewController = vc;
   [self.window makeKeyAndVisible];
 
@@ -168,11 +170,6 @@ namespace Ps {
     void GlkitDisplay::swap_buffers()
     {
       ;
-    }
-
-    Float GlkitDisplay::refresh_rate() const
-    {
-      return 1.0/60.0;
     }
 
     void GlkitDisplay::set_caption(const std::string& s)

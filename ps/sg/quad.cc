@@ -1,9 +1,10 @@
 #include "quad.hh"
 
 #include <ps/backend/gl.hh>
-#include <ps/backend/mesh.hh>
+#include <ps/backend/mesh-ref.hh>
 #include <ps/canvas/pen.hh>
 #include <ps/sg/screen.hh>
+#include <ps/backend/texture/texture-ref.hh>
 #include <unistd.h>
 
 
@@ -21,7 +22,7 @@ namespace Ps {
     public:
       Quad*     inst  = nullptr;
       Color     color = Color::white();
-      Gl::Mesh  mesh;
+      MeshRef   mesh;
       bool      dirty = true;
     };
 
@@ -50,13 +51,19 @@ namespace Ps {
       Rect rect(inst->size());
       Color c = inst->color().alpha_multiply(inst->combined_opacity());
 
-      Gl::c4f_v2f verts[] = {
-        Gl::c4f_v2f(c, rect.bottom_left()),
-        Gl::c4f_v2f(c, rect.bottom_right()),
-        Gl::c4f_v2f(c, rect.top_left()),
-        Gl::c4f_v2f(c, rect.top_right()),
+      TextureRef white = TextureRef::white();
+      Vec2 wc = white.c(Vec2::both(0.5));
+
+
+      t2f_c4f_v2f verts[] = {
+        t2f_c4f_v2f(wc, c, rect.top_left()),
+        t2f_c4f_v2f(wc, c, rect.top_left()),
+        t2f_c4f_v2f(wc, c, rect.bottom_left()),
+        t2f_c4f_v2f(wc, c, rect.top_right()),
+        t2f_c4f_v2f(wc, c, rect.bottom_right()),
+        t2f_c4f_v2f(wc, c, rect.bottom_right()),
       };
-      mesh.submit(4, verts);
+      mesh.submit(sizeof(verts) / sizeof(*verts), verts);
 
       dirty = false;
     }
@@ -68,6 +75,7 @@ namespace Ps {
       connect(this, [=](const CombinedOpacityEvent& ev) {
         impl->set_dirty("parent-opac");
       });
+      set_shader(ShaderRef::t4f_c4f_v2f());
     }
 
     Quad::~Quad()

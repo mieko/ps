@@ -1,9 +1,10 @@
 #include "screen.hh"
 #include "fps-sampler.hh"
 
-#include <ps/sg/clip-manager.hh>
 #include <ps/core/clock.hh>
 #include <ps/core/application.hh>
+
+#include <ps/backend/clip-manager.hh>
 #include <ps/backend/display/display.hh>
 #include <ps/backend/gl.hh>
 
@@ -109,11 +110,11 @@ namespace Ps {
     void Screen::Impl::set_projection_from_size(Size sz)
     {
       Matrix4 proj;
-      proj.scale(1.0, -1.0, 1.0);
-      proj *= Matrix4::perspective(60.0, 1.0, 0.1, 100.0);
-      proj.translate(-0.5, -0.5, -(0.5 * proj.xx));
-      assert(sz.w >= 0 && sz.h >= 0);
-      proj.scale(1.0 / sz.w, 1.0 / sz.h, 1.0 / sz.w);
+      proj.scale(1.0f, -1.0f, 1.0f);
+      proj *= Matrix4::perspective(60.0f, 1.0f, 0.1f, 100.0f);
+      proj.translate(-0.5f, -0.5f, -(0.5f * proj.xx));
+      assert(sz.w() >= 0 && sz.h() >= 0);
+      proj.scale(1.0f / sz.w(), 1.0f / sz.h(), 1.0f / sz.w());
       inst->set_projection_matrix(proj);
     }
 
@@ -286,7 +287,7 @@ namespace Ps {
       /* Even though we use this to set the window position,
        * internally we should maintain x = y = 0 for screens.  */
       Actor::set_geometry(r.translated_to(Point::zero()));
-      Application::instance()->display()->set_window_size(size().w, size().h);
+      Application::instance()->display()->set_window_size(size().w(), size().h());
       glViewport(0, 0, r.width(), r.height());
       impl->set_projection_from_size(Size(r));
     }

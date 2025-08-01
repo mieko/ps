@@ -29,20 +29,23 @@ namespace Ps {
       void         on_drag_motion(const DragGesture::MotionEvent&);
       void         on_drag_end(const DragGesture::EndEvent&);
 
+      void         on_animation_complete(const EmitAction::EmitActionEvent& ev);
+
       Point        min_point() const;
       Point        resist(Point p) const;
       void         layout_pages();
 
       PagerPage*   page_for_offset(Point p) const;
 
-
+    public:
       Pager*                     inst           = nullptr;
       Actor*                     world          = nullptr;
 
-      Vec2                       flick_dist     = Vec2(25.0, 25.0);
-      Float                      flick_timeout  = 0.20;
-      Float                      fast_scroll_t  = 0.33;
-      Float                      slow_scroll_t  = 0.33;
+      Vec2                       rubber         = Vec2(0.33f, 0.33f);
+      Vec2                       flick_dist     = Vec2(25.0f, 25.0f);
+      Float                      flick_timeout  = 0.20f;
+      Float                      fast_scroll_t  = 0.33f;
+      Float                      slow_scroll_t  = 0.33f;
 
       Rect                       sensitive_rect = Rect::zero();
       Vec2                       drag_threshold = Vec2::zero();
@@ -52,10 +55,11 @@ namespace Ps {
 
       /* axis_lock follows orientation */
       Pager::PagerOrientation    orientation    = Pager::PagerOrientationHorizontal;
-      Vec2                       axis_lock      = Vec2(1.0, 0.0);
+      Vec2                       axis_lock      = Vec2(1.0f, 0.0f);
 
       std::vector<PagerPage*>    pages;
       PagerPage*                 selected_page  = nullptr;
+      PagerPage*                 last_page      = nullptr;
 
       DisappearingPtr<Animation> animation;
     };
@@ -67,12 +71,12 @@ namespace Ps {
 
     inline Float& Pager::Impl::comp_xr(Point& p) const
     {
-      return hor() ? p.x : p.y;
+      return hor() ? p.x() : p.y();
     }
 
     inline Float Pager::Impl::comp_x(Point p) const
     {
-      return hor() ? p.x : p.y;
+      return hor() ? p.x() : p.y();
     }
 
     inline Float Pager::Impl::comp_w(const Size& sz) const
@@ -144,38 +148,45 @@ namespace Ps {
          */
         
         if (comp_x(ev.pos) > comp_x(start_pos)) {
-          comp_xr(eff_worldpos) += comp_w(inst->size()) * 0.51;
+          comp_xr(eff_worldpos) += comp_w(inst->size()) * 0.51f;
         } else {
-          comp_xr(eff_worldpos) -= comp_w(inst->size()) * 0.51;
+          comp_xr(eff_worldpos) -= comp_w(inst->size()) * 0.51f;
         }
       }
 
       inst->scroll_to_page(page_for_offset(eff_worldpos), scroll_t);
     }
 
+    void Pager::Impl::on_animation_complete(const EmitAction::EmitActionEvent& ev)
+    {
+      if (last_page != selected_page) {
+        inst->emit(Pager::PageChangeEvent(last_page, selected_page));
+      }
+    }
+
+
     Point Pager::Impl::min_point() const
     {
       Size sz(inst->size() - world->size());
-      return Point(sz.w, sz.h);
+      return Point(sz.w(), sz.h());
     }
 
     Point Pager::Impl::resist(Point proposed) const
     {
-      Vec2 rubber    = Vec2(0.5, 0.5);
       Point mp       = min_point();
 
       Point p(proposed);
 
-      if (p.x > 0) {
-        p.x = p.x * rubber.x;
-      } else if (p.x < mp.x) {
-        p.x = mp.x - ((mp.x - p.x) * rubber.x);
+      if (p.x() > 0) {
+        p.set_x(p.x() * rubber.x());
+      } else if (p.x() < mp.x()) {
+        p.set_x(mp.x() - ((mp.x() - p.x()) * rubber.x()));
       }
 
-      if (p.y > 0) {
-        p.y = p.y * rubber.y;
-      } else if (p.y < mp.y) {
-        p.y = mp.y - ((mp.y - p.y) * rubber.y);
+      if (p.y() > 0) {
+        p.set_y(p.y() * rubber.y());
+      } else if (p.y() < mp.y()) {
+        p.set_y(mp.y() - ((mp.y() - p.y()) * rubber.y()));
       }
 
       return p * axis_lock;
@@ -216,7 +227,7 @@ namespace Ps {
       } else if (comp_x(p) < comp_x(min_point())) {
         return pages.back();
       } else {
-        Float woff = (-comp_x(p)) + (comp_w(inst->size()) * 0.5);
+        Float woff = (-comp_x(p)) + (comp_w(inst->size()) * 0.5f);
         size_t idx = woff / comp_w(inst->size());
         assert(idx >= 0 && idx < pages.size());
         return pages[idx];
@@ -294,17 +305,29 @@ namespace Ps {
       impl->layout_pages();
     }
 
+    PagerPage* Pager::page() const
+    {
+      return impl->selected_page;
+    }
+
+    size_t Pager::page_index() const
+    {
+      return index_of_page(page());
+    }
+
     void Pager::scroll_to_page(PagerPage* page, Float t)
     {
       assert(page != nullptr);
       using namespace Ps::Anim;
 
+      impl->last_page     = impl->selected_page;
       impl->selected_page = page;
 
       delete impl->animation;
       impl->animation
-        = animate(over(t, curve(ExpoEaseOut(),
-                                move_to(impl->world, -(page->position())))));
+        = animate(seq(over(t, curve(ExpoEaseOut(),
+                                    move_to(impl->world, -(page->position())))),
+                      emit_action(impl, &Impl::on_animation_complete)));
     }
 
     void Pager::scroll_to_page(Ps::Sg::PagerPage* page)
@@ -316,7 +339,7 @@ namespace Ps {
     {
       impl->orientation = dir;
       impl->axis_lock = (dir == PagerOrientationHorizontal
-                             ? Vec2(1.0, 0.0) : Vec2(0.0, 1.0));
+                             ? Vec2(1.0f, 0.0f) : Vec2(0.0f, 1.0f));
       impl->layout_pages();
     }
 
